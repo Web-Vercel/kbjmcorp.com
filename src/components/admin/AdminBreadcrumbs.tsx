@@ -4,7 +4,8 @@ import {usePathname} from "next/navigation";
 import type {Locale} from "@/lib/content";
 
 const pages: Record<string, [string, string]> = {
-  "role-accounts": ["业务账号权限", "Business account access"],
+  "role-accounts": ["外部业务账号", "External business accounts"],
+  "staff-accounts": ["内部人员账号与职责", "Internal staff accounts and duties"],
   clients: ["项目协作权限", "Project collaboration access"],
   inquiries: ["咨询线索", "Inquiry leads"],
   projects: ["广告项目", "Advertising projects"],
