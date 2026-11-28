@@ -1,10 +1,10 @@
 # Preview: inactivity sign-out and guide assistant
 
-Owner request November 20, 2026 (Vancouver). Confirmed policy: 15 minutes without user activity. Preview backend scope only; this is excluded from synchronized public marketing releases and must not be copied into Production.
+Owner request November 20, 2026 (Vancouver). Initial policy: 15 minutes without user activity; updated by the owner on November 28 to 60 minutes. Preview backend scope only; this is excluded from synchronized public marketing releases and must not be copied into Production.
 
 ## Inactivity
 
-Authenticated administrator, operations, client/account, sales, investor and agent workspace shells use the same timer. Login screens and unauthenticated pages do not. A native modal warns at 14 minutes and offers Continue working; at 15 minutes the workspace is locked while existing local sign-out runs. Unsubmitted content is not automatically saved. Success redirects to the appropriate existing login with an inactivity message. Identity/sign-out errors keep the modal locked and offer retry; they are never reported as a successful sign-out.
+Authenticated administrator, operations, client/account, sales, investor and agent workspace shells use the same timer. Login screens and unauthenticated pages do not. A native modal warns at 59 minutes and offers Continue working; at 60 minutes the workspace is locked while existing local sign-out runs. Unsubmitted content is not automatically saved. Success redirects to the appropriate existing login with an inactivity message. Identity/sign-out errors keep the modal locked and offer retry; they are never reported as a successful sign-out.
 
 Real pointer, keyboard, wheel and touch events count as activity. Passive polling, background fetches and merely focusing a tab do not. Last activity is stored per user without credentials and shared through storage events across same-browser tabs. Reads occur on each tick and on focus/visibility/pageshow, including wake from suspended tabs. Navigation retains the deadline. Successful sign-in/out clears previous inactivity timestamps. Before sign-out, current server identity is checked so a stale tab cannot sign out a newly signed-in account.
 
@@ -23,3 +23,6 @@ Per-instance memory limits are six questions/minute/user, with a bounded map. Th
 Validation: unit/component tests cover warnings, continuation, other-tab activity, old deadlines, identity changes, locked failures, role isolation, MFA, anonymous requests, origins, rate limiting, no-model behavior, model errors, and minimal model payloads. Model tests use mocks; no real model or real payments are invoked.
 
 Final verification: optimized Next.js build passed; 42 focused authentication, inactivity, session synchronization, guide API and assistant component tests passed. API/model tests are mocked; no hosted 15-minute wait or real model call is claimed. The Production release remains at 7159369.
+
+
+2026-11-28 update: the shared workspace timer now allows 60 minutes of inactivity, warning one minute before sign-out. Login MFA verification remains five minutes and first authenticator enrollment ten minutes. Only the Preview branch is published by this update; no SQL, database session configuration or Production deployment is changed. All authenticated workspace roles using the shared timer receive the same policy. UI and help text use the central duration constant.

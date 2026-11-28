@@ -1,4 +1,5 @@
-export const idleLimitMs=15*60*1000;
+export const idleLimitMinutes=60;
+export const idleLimitMs=idleLimitMinutes*60*1000;
 export const idleWarningMs=60*1000;
 export function activityKey(userId:string){return 'workspace-last-activity:'+userId;}
 export function validActivity(value:string|null,now:number){const time=Number(value);return value!==null&&Number.isFinite(time)&&time>0&&time<=now?time:null;}
