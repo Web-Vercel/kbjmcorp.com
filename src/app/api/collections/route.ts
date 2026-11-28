@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {collectionTestOrganization,validTestAccount,validTestWallet,testAccountNumber,testEvidence} from '@/lib/collections/test-mode';
+import {authorizedTestOrganization,collectionTestOrganization,validTestAccount,validTestWallet,testAccountNumber,testEvidence} from '@/lib/collections/test-mode';
 import {collectionSchema} from '@/lib/collections/model';
 import {toMinor} from '@/lib/billing/model';
 import {getStaffContext,staffError} from '@/lib/admin/guard';
@@ -8,8 +8,17 @@ export async function POST(request:Request){
  const input=await readAuthBody(request);if(input.error)return input.error;
  const parsed=collectionSchema.safeParse(input.body);if(!parsed.success)return authResponse({error:'invalid_input'},400);
  const staff=await getStaffContext();if('error'in staff)return staffError(staff);
- const p=parsed.data;if(['account','assign','active'].includes(p.action)&&staff.role!=='admin')return authResponse({error:'forbidden'},403);
+ const p=parsed.data;if(['account','assign','active','test_wallet'].includes(p.action)&&staff.role!=='admin')return authResponse({error:'forbidden'},403);
  const testOrg=collectionTestOrganization();
+ if(p.action==='test_wallet'){
+  if(!testOrg)return authResponse({error:'forbidden'},403);
+  try{if(!await authorizedTestOrganization(staff.client,p.organizationId))return authResponse({error:'forbidden'},403);
+   const r=await staff.client.rpc('open_preview_test_wallet',{p_org:p.organizationId});
+   if(r.error||!z.uuid().safeParse(r.data).success)return authResponse({error:'save_failed'},503);
+   return authResponse({ok:true,walletId:r.data});
+  }catch{return authResponse({error:'unavailable'},503);}
+ }
+
  if(testOrg){
   try{
    if(p.action==='account'){

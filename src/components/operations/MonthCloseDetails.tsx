@@ -22,7 +22,7 @@ import {z} from 'zod';
 import {requireOperations} from '@/lib/operations/server';
 import {localDate,addDays} from '@/lib/ads/report-model';
 import {closeStages,closeAction} from '@/lib/operations/month-close';
-import {collectionTestOrganization} from '@/lib/collections/test-mode';
+import {authorizedTestOrganization,collectionTestOrganization} from '@/lib/collections/test-mode';
 const money=(v:string)=>{const n=BigInt(v),a=n<0n?-n:n;return `${n<0n?'-':''}${a/100n}.${String(a%100n).padStart(2,'0')}`;};
 export default async function MonthCloseDetails({params,searchParams}:{params:Promise<{locale:string}>;searchParams:Promise<{company?:string;month?:string;list?:string}>}){
  const {locale}=await params;if(locale!=='zh'&&locale!=='en')notFound();const zh=locale==='zh';const {client,context}=await requireOperations(locale);if(!context||!(context.owner||context.canPrepare||context.canReview))notFound();
@@ -39,7 +39,7 @@ export default async function MonthCloseDetails({params,searchParams}:{params:Pr
  const questions=statementQuestionWorkbench.safeParse(questionResult?.data);const questionData=questionResult&&!questionResult.error&&questions.success&&questions.data.organization_id===selected&&questions.data.month===month+'-01'?questions.data:null;
  const checklist=selected&&!orgs.error&&!result.error?buildMonthCloseChecklist({organizationId:selected,organizationName:orgs.data?.find(o=>o.id===selected)?.name||'',month:month+'-01',overview:data,payments:!receipts.error?receipts.data:null,reads:!readStatus.error?readStatus.data:null,questions:questionData,generatedAt:new Date().toISOString()}):null;
  const funding=selected&&!orgs.error&&!result.error?monthFunding(data,{organizationId:selected,month:month+'-01'}):null;
- const testOrg=collectionTestOrganization(),fundingAvailable=!testOrg||testOrg===selected;
+ const testOrg=collectionTestOrganization(),fundingAvailable=!testOrg||!!selected&&await authorizedTestOrganization(client,selected);
  const tasks=data&&selected?monthCloseTasks(data.accounts,context,locale,selected,month,fundingAvailable):[];
  const visibleIds=new Set(tasks.filter(t=>list==='all'||t.group===list).map(t=>t.bindingId));
  const visibleAccounts=data?.accounts.filter(a=>visibleIds.has(a.binding_id))||[];

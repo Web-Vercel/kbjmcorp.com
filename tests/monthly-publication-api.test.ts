@@ -3,7 +3,7 @@ import {buildQuoteSnapshot} from '@/lib/billing/quote-snapshot';
 import {checkedPublicationQuote} from '@/lib/billing/publication';
 const m=vi.hoisted(()=>({guard:vi.fn(),rpc:vi.fn(),testOrg:vi.fn(),from:vi.fn(),single:vi.fn()}));
 vi.mock('@/lib/admin/guard',async()=>{const {authResponse}=await import('@/lib/auth/http');return {getStaffContext:m.guard,staffError:(s:{error:string;status:number})=>authResponse({error:s.error},s.status)};});
-vi.mock('@/lib/collections/test-mode',()=>({collectionTestOrganization:m.testOrg}));
+vi.mock('@/lib/collections/test-mode',()=>({collectionTestOrganization:m.testOrg,authorizedTestOrganization:async(client:any,org:string)=>{if(org!==m.testOrg())return false;const r=await client.from('organizations').select('name').eq('id',org).maybeSingle();return !r.error&&r.data?.name==='财务流程验收企业（虚构）';}}));
 import {POST} from '@/app/api/admin/monthly-publications/route';
 const id='b0000000-0000-4000-8000-000000000001';
 const rule={mode:'percentage' as const,basis:'platform_ad_spend' as const,basisPoints:1000,fixedMinor:'0',minimumMinor:'0',waiveWhenZero:true};

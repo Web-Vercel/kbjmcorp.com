@@ -1,4 +1,4 @@
-import {collectionTestOrganization} from '@/lib/collections/test-mode';
+import {authorizedTestOrganization,collectionTestOrganization} from '@/lib/collections/test-mode';
 import {acceptancePrefix} from '@/lib/billing/acceptance';
 import {publicationInput} from '@/lib/billing/publication-input';
 import {z} from 'zod';
@@ -17,9 +17,7 @@ export async function POST(request:Request){
  const testOrg=collectionTestOrganization();
  let summary=p.data.summary;
  if(testOrg){
-  if(parsed.data.organization_id!==testOrg)return authResponse({error:'forbidden'},403);
-  const company=await staff.client.from('organizations').select('name').eq('id',testOrg).maybeSingle();
-  if(company.error||company.data?.name!=='财务流程验收企业（虚构）')return authResponse({error:'forbidden'},403);
+  if(!await authorizedTestOrganization(staff.client,parsed.data.organization_id))return authResponse({error:'forbidden'},403);
   summary=acceptancePrefix+summary.replace(/^\[ACCEPTANCE-TEST-NOT-PAYABLE\] /,'').slice(0,2000-acceptancePrefix.length);
  }
  const result=await staff.client.rpc('publish_monthly_statement',{p_draft:p.data.draftId,p_summary:summary,p_expected:expected});

@@ -8,7 +8,7 @@ import {parseBocMonthlyReference} from '@/lib/billing/boc-monthly';
 let db:PGlite,month:string,until:string;
 const owner=randomUUID();
 async function role(name:string,sql:string,args:unknown[]=[]){return db.transaction(async tx=>{await tx.exec(`set local role ${name}`);await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claims','{\"aal\":\"aal2\"}',true)",[owner]);return (await tx.query<any>(sql,args)).rows;});}
-beforeAll(async()=>{db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,phone text,phone_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;grant usage on schema public,auth to anon,authenticated,service_role;`);await applyMigrationsThrough(db,63);await db.query("insert into auth.users(id) values($1)",[owner]);await db.query("insert into public.staff_members(user_id,role) values($1,'admin')",[owner]);const dates=(await db.query<any>("select (date_trunc('month',now() at time zone 'UTC')-interval '1 month')::date::text m,(date_trunc('month',now() at time zone 'UTC')-interval '1 day')::date::text u")).rows[0];month=dates.m;until=dates.u;},30000);
+beforeAll(async()=>{db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,phone text,phone_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;grant usage on schema public,auth to anon,authenticated,service_role;`);await applyMigrationsThrough(db,64);await db.query("insert into auth.users(id) values($1)",[owner]);await db.query("insert into public.staff_members(user_id,role) values($1,'admin')",[owner]);const dates=(await db.query<any>("select (date_trunc('month',now() at time zone 'UTC')-interval '1 month')::date::text m,(date_trunc('month',now() at time zone 'UTC')-interval '1 day')::date::text u")).rows[0];month=dates.m;until=dates.u;},30000);
 afterAll(async()=>{await db?.close();});
 async function fixture(options:{authorize?:boolean;optional?:boolean;customerCanada?:number;max?:number;credit?:number;spend?:string;reuse?:{org:string;account:string};transform?:(s:any)=>void}={}){
  const org=options.reuse?.org||randomUUID(),account=options.reuse?.account||'adacct_test_'+randomUUID();if(!options.reuse)await db.query("insert into public.organizations(id,name) values($1,'FICTIONAL RELEASE TEST')",[org]);
@@ -50,4 +50,32 @@ it('waits twelve elapsed hours from account month-end, including a DST transitio
    public.monthly_source_window_ready('2026-10-01',$1,closed+interval '12 hours') ready from boundary`,[zone])).rows[0];
   expect(r).toEqual({early:false,ready:true});
  }
+});
+
+it('permits only the two bound advertisers to open independent test wallets, requires receipt review and releases once',async()=>{
+ const legacy=randomUUID();await db.query("insert into public.organizations(id,name) values($1,'财务流程验收企业（虚构）')",[legacy]);
+ await role('authenticated',"select public.create_collection_account('虚构测试收款公司—不可付款','虚构测试银行—不可付款','TEST-NOT-PAYABLE-001','FICTIONAL-TEST-ONLY-001')");
+ const reviewer=randomUUID();await db.query('insert into auth.users(id) values($1)',[reviewer]);await db.query("insert into public.staff_members(user_id,role) values($1,'admin')",[reviewer]);
+ for(const account of ['adacct_6ae4e89a73fc819f9ea4f671c68c849a','adacct_6b07cca2f6988197b787d60f3cd6b35e']){
+  const org=randomUUID();await db.query("insert into public.organizations(id,name) values($1,'OWNER AUTHORIZED TEST CUSTOMER')",[org]);
+  const f=await fixture({reuse:{org,account}});
+  const companies=(await role('authenticated','select public.list_preview_billing_test_companies($1) result',[legacy]))[0].result;
+  expect(companies.some((c:any)=>c.id===org)).toBe(true);
+  const wallet=(await role('authenticated','select public.open_preview_test_wallet($1) id',[org]))[0].id;
+  expect((await role('authenticated','select public.open_preview_test_wallet($1) id',[org]))[0].id).toBe(wallet);
+  expect((await db.query<any>('select count(*) n from public.wallet_entries where wallet_id=$1',[wallet])).rows[0].n).toBe(0);
+  const receipt=(await role('authenticated',"select public.prepare_bank_receipt($1,null,100001,'FICTIONAL PAYER',$2,$3::date,'FICTIONAL-TEST-ONLY') id",[wallet,'FICTIONAL-'+randomUUID(),until]))[0].id;
+  await expect(role('authenticated',"select public.review_bank_receipt($1,'credited','FICTIONAL REVIEW')",[receipt])).rejects.toThrow(/Independent reviewer/);
+  async function review(){await db.transaction(async tx=>{await tx.exec('set local role authenticated');await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claims','{\"aal\":\"aal2\"}',true)",[reviewer]);await tx.query("select public.review_bank_receipt($1,'credited','FICTIONAL INDEPENDENT REVIEW')",[receipt]);});}
+  await review();await review();expect((await db.query<any>('select count(*) n from public.wallet_entries where wallet_id=$1',[wallet])).rows[0].n).toBe(1);
+  await seedEarlier(f);expect((await observe(f)).state).toBe('stable');await complete(f);
+  expect((await role('service_role','select public.release_automatic_month($1,$2) result',[account,legacy]))[0].result.state).toBe('published');
+  expect((await role('service_role','select public.release_automatic_month($1,$2) result',[account,legacy]))[0].result.state).toBe('idle');
+  const statement=(await db.query<any>('select summary_zh from public.monthly_client_statements where binding_id=$1',[f.binding])).rows[0];expect(statement.summary_zh).toContain('[ACCEPTANCE-TEST-NOT-PAYABLE]');
+  await db.query('update public.ads_reporting_bindings set active=false where id=$1',[f.binding]);
+  expect((await role('authenticated','select public.preview_billing_test_org($1) allowed',[org]))[0].allowed).toBe(false);
+ }
+ const other=await fixture();await expect(role('authenticated','select public.open_preview_test_wallet($1)',[other.org])).rejects.toThrow(/Authorized test organization/);
+ await seedEarlier(other);expect((await observe(other)).state).toBe('stable');await complete(other);
+ expect((await role('service_role','select public.release_automatic_month($1,$2) result',[other.account,legacy]))[0].result).toMatchObject({state:'manual_required',reason:'test_scope'});
 });
