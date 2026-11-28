@@ -9,7 +9,7 @@ export default function AccountMaintenance({locale,accounts,scope}:{locale:'zh'|
  const zh=locale==='zh',router=useRouter(),lock=useRef(false);
  const [id,setId]=useState(''),[action,setAction]=useState<'password'|'email'>('password'),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[message,setMessage]=useState(''),[pending,setPending]=useState<string>();
  const account=accounts.find(a=>a.userId===id);
- const role=(value:string)=>zh?({admin:'管理员',operator:'内部员工',client:'企业客户',agent:'代理',investor:'投资人',sales:'销售与客服'}[value]||value):value;
+ const role=(value:string)=>zh?({admin:'管理员',operator:'内部员工',client:'企业客户',agent:'代理',investor:'投资人',sales:'销售'}[value]||value):value;
  const staffTitle=(a:ManagedAccount)=>a.role==='operator'?[role(a.role),...a.duties.map(d=>zh?({finance_preparer:'制单',finance_reviewer:'复核'}[d]||opsStatus(d,locale)):opsStatus(d,locale))].join(' · '):'';
  const pickerLabel=(a:ManagedAccount)=>{
   const title=staffTitle(a);
