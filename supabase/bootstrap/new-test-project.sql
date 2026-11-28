@@ -70,6 +70,7 @@
 -- 063_api_monthly_billing_readiness.sql e230564711fc64890791f6c7e9cd6aa3e97402865a64371172103c415ca68152
 -- 064_authorized_preview_billing_accounts.sql be3a58a102b777bd102b60faacf473454554f73536685e48162ad82d0477128f
 -- 065_partner_automatic_settlement.sql 4d61ff3753d7648b0939a2817c2c744d2ccbcf7c28431c304017c48260c3a63f
+-- 066_unified_account_provisioning.sql af04231bfaf12c13cf860c82cc8446d6e334c804e8138a017af23ae53564bca0
 
 begin;
 select pg_advisory_xact_lock(187654321,130013);
@@ -78,7 +79,7 @@ begin
  if to_regclass('auth.users') is null or not exists(select 1 from pg_roles where rolname='authenticated') or not exists(select 1 from pg_roles where rolname='service_role') then
   raise exception 'Supabase Auth schema and roles required; nothing was initialized';
  end if;
- if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('account_credential_operations','account_credential_state','ad_accounts','ad_sync_runs','ads_monthly_coverage_checks','ads_monthly_coverage_reviews','ads_reporting_bindings','ads_reporting_snapshots','ads_source_handoffs','agency_fee_rule_drafts','agency_quote_derivations','agency_quote_lifecycle','agency_quote_snapshots','audit_events','auth_rate_limits','balance_refunds','bank_receipts','billing_fx_quotes','campaign_metrics_daily','campaigns','client_contracts','client_operating_links','client_profiles','client_statement_read_receipts','client_topups','client_wallets','collection_accounts','crm_contacts','crm_opportunities','customer_application_history','customer_applications','customer_invites','finance_access','inquiries','inquiry_notes','live_access_accounts','live_sales_updates','memberships','monthly_ad_report_lines','monthly_ad_reports','monthly_adjustment_drafts','monthly_adjustment_publications','monthly_adjustment_reviews','monthly_auto_release_policies','monthly_auto_release_runs','monthly_automation_jobs','monthly_automation_settings','monthly_client_statements','monthly_pricing_rates','monthly_settlement_drafts','monthly_settlement_reviews','monthly_source_observations','monthly_statement_differences','monthly_statement_rechecks','operating_units','ops_reconciliations','ops_source_packets','organizations','partner_actions','partner_agents','partner_assignments','partner_automation_authorizations','partner_automation_policies','partner_automation_status','partner_commissions','partner_file_visibility','partner_files','partner_leads','partner_payments','partner_settlement_items','partner_settlements','project_activity','project_reviews','project_submissions','projects','refund_policies','service_request_messages','service_requests','staff_members','staff_unit_roles','upstream_payment_allocations','upstream_payment_records','upstream_payment_reversals','upstream_payment_reviews','upstream_reversal_reviews','wallet_collection_accounts','wallet_entries')) then
+ if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('account_credential_operations','account_credential_state','ad_accounts','ad_sync_runs','ads_monthly_coverage_checks','ads_monthly_coverage_reviews','ads_reporting_bindings','ads_reporting_snapshots','ads_source_handoffs','agency_fee_rule_drafts','agency_quote_derivations','agency_quote_lifecycle','agency_quote_snapshots','audit_events','auth_rate_limits','balance_refunds','bank_receipts','billing_fx_quotes','campaign_metrics_daily','campaigns','client_contracts','client_operating_links','client_profiles','client_statement_read_receipts','client_topups','client_wallets','collection_accounts','crm_contacts','crm_opportunities','customer_application_history','customer_applications','customer_invites','finance_access','inquiries','inquiry_notes','internal_account_profiles','live_access_accounts','live_sales_updates','memberships','monthly_ad_report_lines','monthly_ad_reports','monthly_adjustment_drafts','monthly_adjustment_publications','monthly_adjustment_reviews','monthly_auto_release_policies','monthly_auto_release_runs','monthly_automation_jobs','monthly_automation_settings','monthly_client_statements','monthly_pricing_rates','monthly_settlement_drafts','monthly_settlement_reviews','monthly_source_observations','monthly_statement_differences','monthly_statement_rechecks','operating_units','ops_reconciliations','ops_source_packets','organizations','partner_actions','partner_agents','partner_assignments','partner_automation_authorizations','partner_automation_policies','partner_automation_status','partner_commissions','partner_file_visibility','partner_files','partner_leads','partner_payments','partner_settlement_items','partner_settlements','project_activity','project_reviews','project_submissions','projects','refund_policies','service_request_messages','service_requests','staff_members','staff_unit_roles','upstream_payment_allocations','upstream_payment_records','upstream_payment_reversals','upstream_payment_reviews','upstream_reversal_reviews','wallet_collection_accounts','wallet_entries')) then
   raise exception 'Existing application objects detected. Stop and inspect migration history; do not overwrite';
  end if;
 end;
@@ -6489,6 +6490,73 @@ do $$declare definition text;begin
 end $$;
 notify pgrst,'reload schema';
 -- END 065_partner_automatic_settlement.sql
+
+-- START 066_unified_account_provisioning.sql
+-- Unified account entry UI; existing identities and grants are not migrated.
+
+create table public.internal_account_profiles(user_id uuid primary key references public.staff_members(user_id),label text not null check(char_length(btrim(label)) between 3 and 80),revision integer not null default 1,changed_by uuid not null references auth.users(id),note text not null check(char_length(btrim(note)) between 3 and 1000),changed_at timestamptz not null default clock_timestamp());
+alter table public.internal_account_profiles enable row level security;
+revoke all on public.internal_account_profiles from public,anon,authenticated,service_role;
+create function public.provision_internal_account(p_user uuid,p_email text,p_label text,p_position text,p_note text,p_admin_confirm boolean) returns integer language plpgsql security definer set search_path='' as $$
+declare u jsonb;unit text;position text;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('internal-account-administration',0));
+ if not public.has_staff_access(array['admin']::text[]) or p_user=auth.uid() then raise exception 'Administrator MFA required; no self change' using errcode='42501';end if;
+ if p_position is null or p_position not in ('admin','finance_preparer','finance_reviewer','ad_operations') or p_label is null or char_length(btrim(p_label)) not between 3 and 80 or p_note is null or char_length(btrim(p_note)) not between 3 and 1000 then raise exception 'Invalid staff configuration' using errcode='22023';end if;
+ if p_position='admin' and p_admin_confirm is distinct from true then raise exception 'Explicit administrator confirmation required' using errcode='42501';end if;
+ perform pg_advisory_xact_lock(hashtextextended('live-access:'||p_user::text,0));
+ select to_jsonb(x) into u from auth.users x where x.id=p_user for update;
+ if u is null or p_email is null or lower(u->>'email') is distinct from lower(btrim(p_email)) or nullif(u->>'email_confirmed_at','') is null or nullif(u->>'deleted_at','') is not null or (nullif(u->>'banned_until','')::timestamptz>now()) then raise exception 'Verified active Auth identity required' using errcode='22023';end if;
+ if exists(select 1 from public.staff_members where user_id=p_user) or exists(select 1 from public.memberships where user_id=p_user) or exists(select 1 from public.live_access_accounts where user_id=p_user) or exists(select 1 from public.partner_agents where user_id=p_user) then raise exception 'Identity already configured; use existing account management' using errcode='40001';end if;
+ insert into public.staff_members(user_id,role,active) values(p_user,case when p_position='admin' then 'admin' else 'operator' end,false);
+ if p_position<>'admin' then
+  unit:=case when p_position='ad_operations' then 'kbjm_ca' else 'zhidian_cn' end;
+  insert into public.staff_unit_roles(user_id,unit_code,role,active,assigned_by) values(p_user,unit,p_position,true,auth.uid());
+ end if;
+ insert into public.internal_account_profiles(user_id,label,changed_by,note) values(p_user,btrim(p_label),auth.uid(),btrim(p_note));
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'internal_account',p_user,'INSERT',jsonb_build_object('position',p_position,'active',false,'label',btrim(p_label),'note',btrim(p_note)));
+ return 1;
+end $$;
+create function public.set_internal_account_state(p_user uuid,p_active boolean,p_revision integer,p_note text) returns integer language plpgsql security definer set search_path='' as $$
+declare s public.staff_members%rowtype;r integer;label text;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('internal-account-administration',0));
+ if not public.has_staff_access(array['admin']::text[]) or p_user=auth.uid() then raise exception 'Administrator MFA required; no self change' using errcode='42501';end if;
+ if p_active is null or p_note is null or char_length(btrim(p_note)) not between 3 and 1000 then raise exception 'State and reason required' using errcode='22023';end if;
+ perform pg_advisory_xact_lock(hashtextextended('live-access:'||p_user::text,0));
+ select * into s from public.staff_members where user_id=p_user for update;
+ if not found then raise exception 'Existing internal account required' using errcode='22023';end if;
+ select revision into r from public.internal_account_profiles where user_id=p_user;
+ if coalesce(r,0) is distinct from p_revision then raise exception 'Account changed' using errcode='40001';end if;
+ if not p_active and s.role='admin' and (select count(*) from public.staff_members where role='admin' and active)<=1 then raise exception 'Cannot disable last administrator' using errcode='42501';end if;
+ select coalesce(to_jsonb(u)->>'email',p_user::text) into label from auth.users u where u.id=p_user and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now());
+ if label is null then raise exception 'Auth identity unavailable' using errcode='22023';end if;
+ update public.staff_members set active=p_active where user_id=p_user;
+ insert into public.internal_account_profiles(user_id,label,revision,changed_by,note) values(p_user,left(label,80),coalesce(r,0)+1,auth.uid(),btrim(p_note)) on conflict(user_id) do update set revision=excluded.revision,changed_by=excluded.changed_by,note=excluded.note,changed_at=clock_timestamp();
+ -- Reuse the existing credential/session cutoff; do not remove authenticators or history.
+ insert into public.account_credential_state(user_id,session_after) values(p_user,clock_timestamp()) on conflict(user_id) do update set session_after=excluded.session_after;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'internal_account',p_user,'UPDATE',jsonb_build_object('active',p_active,'revision',coalesce(r,0)+1,'note',btrim(p_note)));
+ return coalesce(r,0)+1;
+end $$;
+create function public.list_internal_account_profiles() returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Administrator MFA required' using errcode='42501';end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('userId',s.user_id,'revision',coalesce(p.revision,0),'note',p.note)) from public.staff_members s left join public.internal_account_profiles p on p.user_id=s.user_id),'[]'::jsonb);
+end $$;
+revoke all on function public.provision_internal_account(uuid,text,text,text,text,boolean),public.set_internal_account_state(uuid,boolean,integer,text),public.list_internal_account_profiles() from public,anon,service_role;
+grant execute on function public.provision_internal_account(uuid,text,text,text,text,boolean),public.set_internal_account_state(uuid,boolean,integer,text),public.list_internal_account_profiles() to authenticated;
+alter function public.list_managed_accounts() rename to list_managed_accounts_before_internal_profiles;
+revoke all on function public.list_managed_accounts_before_internal_profiles() from public,anon,authenticated,service_role;
+create function public.list_managed_accounts() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare accounts jsonb;
+begin
+ accounts:=public.list_managed_accounts_before_internal_profiles();
+ return coalesce((select jsonb_agg(case when p.user_id is not null then jsonb_set(a.value,'{label}',to_jsonb(p.label)) else a.value end order by a.ordinality) from jsonb_array_elements(accounts) with ordinality a left join public.internal_account_profiles p on p.user_id=(a.value->>'userId')::uuid),'[]'::jsonb);
+end $$;
+revoke all on function public.list_managed_accounts() from public,anon,service_role;
+grant execute on function public.list_managed_accounts() to authenticated;
+notify pgrst,'reload schema';
+-- END 066_unified_account_provisioning.sql
 
 -- Refresh the Data API schema only after the full transaction succeeds.
 notify pgrst, 'reload schema';
