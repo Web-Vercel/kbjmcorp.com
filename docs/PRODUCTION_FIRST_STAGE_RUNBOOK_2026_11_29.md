@@ -27,3 +27,5 @@
 ## 75号发布前只读核对
 
 新增production_070_final_readonly_preflight.sql，保留已审054基线原文并先检查anon/authenticated无superuser、bypassrls、createrole、createdb及service_role/postgres/authenticator成员身份。本地054参考运行成功；故意授予authenticated继承service_role后被拒绝。没有线上写入。此检查不验证密钥归属、所有平台ACL或实际验证码；成功结果仍为054_candidate_baseline_matches。
+
+75号已取得Production LIVE成功截图（054_candidate_baseline_matches）。本轮不要求重复运行；如实际执行前发生结构/权限变更或跨维护窗口，再复核。当前仍无正式SQL写入或Vercel发布。

@@ -51,3 +51,5 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 本地cross-agent-rollback-acceptance两项通过；包含故意放宽工作区where条件的变异验证，泄露必须被探针检出。托管74执行结果尚未取得；此检查通过后是数据库/RPC与存储元数据权限证据，仍不等于两位真人代理在浏览器登录、真实文件字节下载均已验收。
 
 74号托管结果补充：用户提供正确Preview项目截图，fixture_users、fixture_companies、fixture_agents、fixture_storage_objects均为0，并明确回复完整执行“无报错”。记录双向跨代理数据库/RPC及Storage元数据隔离、事务回滚验收通过；不再要求重复73、74。真实浏览器双代理登录与文件字节下载未由该探针证明，保留此证据边界。
+
+75号正式库只读最终核对：用户截图项目URL为rywmjguhvnppfxwhherl，名称智点未来-production（LIVE），SQL末行与新75号一致（241行rollback），结果054_candidate_baseline_matches。记录054结构/函数/权限目录及新增API角色高权限检查通过。此结果不代表已执行055–070升级、不验证实际密钥配对，也不表示托管备份已恢复。
