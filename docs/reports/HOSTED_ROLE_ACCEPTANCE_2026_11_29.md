@@ -43,3 +43,9 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 后续用户明确授权人员追溯，070迁移（保存查询72）报告成功，页面提交8f7dfc5已推送Preview。实际截图出现“人员与时间记录”：制单为管理员/Administrator（11月28日14:32），复核为内部员工/Staff（14:41），两个“账号标识”折叠项可见。只能确认该页面成功加载记录，不能从未展开的标识声称已截图验证具体邮箱。
 
 自批负向检查仍需补证：新增preview_independent_review_rollback.sql（保存查询73），以独立保留ID创建事务内虚构制单/复核人员，特定校验自批报错Independent reviewer required，随后独立批准、重复批准不重复记账、客户端不能审批、缺MFA拒绝等，末尾ROLLBACK并检查保留ID计数为0。不是只读查询，不改现有身份/款项；仅限Preview且必须整段运行。模拟数据库claims不是浏览器登录/MFA证明；用户执行结果尚未取得。
+
+73号后续结果：用户Preview截图fixture_users=0、fixture_companies=0，并明确回复完整执行无报错。据此记录数据库自批特定拦截、独立复核及回滚验收通过；不将数据库模拟claims冒充浏览器登录/MFA验证。
+
+跨代理下一步采用preview_cross_agent_rollback.sql（保存查询74）：保留命名空间e7400000，创建两个事务内代理、各自客户/账单/佣金/结算/文件及storage.objects元数据；authenticated模拟两种代理session双向检查工作区范围、合作文件路径与元数据直接读取。所有测试行ROLLBACK清除，已有业务不改，不上传文件字节或发送外部请求。
+
+本地cross-agent-rollback-acceptance两项通过；包含故意放宽工作区where条件的变异验证，泄露必须被探针检出。托管74执行结果尚未取得；此检查通过后是数据库/RPC与存储元数据权限证据，仍不等于两位真人代理在浏览器登录、真实文件字节下载均已验收。
