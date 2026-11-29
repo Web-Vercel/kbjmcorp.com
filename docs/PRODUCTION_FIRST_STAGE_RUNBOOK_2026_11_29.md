@@ -29,3 +29,9 @@
 新增production_070_final_readonly_preflight.sql，保留已审054基线原文并先检查anon/authenticated无superuser、bypassrls、createrole、createdb及service_role/postgres/authenticator成员身份。本地054参考运行成功；故意授予authenticated继承service_role后被拒绝。没有线上写入。此检查不验证密钥归属、所有平台ACL或实际验证码；成功结果仍为054_candidate_baseline_matches。
 
 75号已取得Production LIVE成功截图（054_candidate_baseline_matches）。本轮不要求重复运行；如实际执行前发生结构/权限变更或跨维护窗口，再复核。当前仍无正式SQL写入或Vercel发布。
+
+## 正式构建配置拦截
+
+新增npm prebuild生命周期：scripts/check-production-build.mjs。仅VERCEL_ENV=production强制执行既有配置边界检查，固定正式/Preview项目标识，不接受环境变量重定义目标；错误时退出1，使npm run build在Next构建前停止。Preview和普通本地构建不受此阶段生产配置要求影响。Vercel仓库buildCommand当前为npm run build；若控制台另有覆盖，需要确保没有绕过生命周期。报告仅检查名与布尔值，不输出密钥，不证明服务端密钥归属或Turnstile配对。
+
+两个检查文件18项全部通过。受限环境Node子进程stdout为空使两个诊断JSON断言失败，在允许正常子进程输出的执行模式复验18项通过；未删除或放松断言。此变更仅构建前脚本与生命周期，无页面或SQL更改。
