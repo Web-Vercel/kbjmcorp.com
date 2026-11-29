@@ -1,0 +1,11 @@
+{
+  "productionBase": "db5ce9e",
+  "localCandidate": "b32801b",
+  "mode": "review-only-not-approved-for-execution",
+  "automation": "disabled",
+  "files": {
+    "supabase/upgrades/production_054_readiness.sql": "72555c26291be608078e634510351661578406213121e448faac1a1834f0e3c7",
+    "supabase/upgrades/production_054_to_069_candidate.sql": "ffcbeed47eb08a65be083bb2acacac9e65dd54afc5744833b681f9720705b105",
+    "supabase/verification/production_069_isolated_postflight.sql": "c2ceba45a8281ea055a509116cf863a5f93cbab4d25be611b5f69eb070e3326f"
+  }
+}

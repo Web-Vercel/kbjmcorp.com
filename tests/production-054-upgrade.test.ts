@@ -34,6 +34,9 @@ it('rehearses 054 upgrade rollback, data preservation, test isolation and replay
   await db.exec('rollback');expect(await snapshot()).toEqual(original);
   expect((await db.query("select to_regclass('public.monthly_pricing_rates') obj")).rows).toEqual([{obj:null}]);
   await db.exec(candidate);expect(await snapshot()).toEqual(original);
+  const postflight=await readFile(new URL('../supabase/verification/production_069_isolated_postflight.sql',import.meta.url),'utf8');
+  const checks=(await db.exec(postflight)).flatMap(r=>r.rows) as {passed:boolean}[];
+  expect(checks).toHaveLength(3);expect(checks.every(c=>c.passed)).toBe(true);
   const actual=(await db.query<{signature:string}>("select oid::regprocedure::text signature,has_function_privilege('anon',oid,'EXECUTE') anon,has_function_privilege('authenticated',oid,'EXECUTE') authenticated,has_function_privilege('service_role',oid,'EXECUTE') service from pg_proc where pronamespace='public'::regnamespace order by 1")).rows.filter(r=>!oldFunctions.includes(r.signature));
   const expected=JSON.parse(await readFile(new URL('./fixtures/production-new-function-permissions.json',import.meta.url),'utf8'));
   expect(actual).toEqual(expected);

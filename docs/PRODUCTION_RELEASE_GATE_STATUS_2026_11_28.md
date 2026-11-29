@@ -31,4 +31,6 @@
 
 随后用户确认已将配对的Secret Key加入Vercel变量。按前述指引应为TURNSTILE_SECRET_KEY且仅Production；未查看密钥、不要求用户发送值、不独立确认配对或scope。现有部署不会因保存变量自动更新，待受控新部署后验证真实验证码流程。
 
+2026-11-29：用户确认正式SUPABASE_URL一致、partner-documents当前为空；实际Production LIVE只读gate截图返回054_candidate_baseline_matches。升级前基线检查通过，尚未执行升级。执行方案审查版及文件哈希清单已准备，未改变剩余安全门槛。
+
 截至此记录，助手未修改线上环境；用户自行新增变量的操作与助手执行的本地工作分开记录。后台服务Supabase key实际项目归属、AUTH_RATE_LIMIT_SECRET强度与独立性不从遮挡截图推断；须在受控环境执行配置检查，输出仅状态。
