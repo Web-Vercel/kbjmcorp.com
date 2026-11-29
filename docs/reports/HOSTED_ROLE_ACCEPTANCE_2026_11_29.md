@@ -49,3 +49,5 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 跨代理下一步采用preview_cross_agent_rollback.sql（保存查询74）：保留命名空间e7400000，创建两个事务内代理、各自客户/账单/佣金/结算/文件及storage.objects元数据；authenticated模拟两种代理session双向检查工作区范围、合作文件路径与元数据直接读取。所有测试行ROLLBACK清除，已有业务不改，不上传文件字节或发送外部请求。
 
 本地cross-agent-rollback-acceptance两项通过；包含故意放宽工作区where条件的变异验证，泄露必须被探针检出。托管74执行结果尚未取得；此检查通过后是数据库/RPC与存储元数据权限证据，仍不等于两位真人代理在浏览器登录、真实文件字节下载均已验收。
+
+74号托管结果补充：用户提供正确Preview项目截图，fixture_users、fixture_companies、fixture_agents、fixture_storage_objects均为0，并明确回复完整执行“无报错”。记录双向跨代理数据库/RPC及Storage元数据隔离、事务回滚验收通过；不再要求重复73、74。真实浏览器双代理登录与文件字节下载未由该探针证明，保留此证据边界。
