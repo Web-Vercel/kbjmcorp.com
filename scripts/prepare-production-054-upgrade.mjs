@@ -8,7 +8,8 @@ import {productionIsolationCandidate} from './prepare-production-isolation.mjs';
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
 export async function prepare054Upgrade(){
  const dir=new URL('../supabase/migrations/',import.meta.url);
- const names=(await readdir(dir)).filter(n=>/^\d{3}_[a-z0-9_]+\.sql$/.test(n)).sort();
+ // Freeze the reviewed first-stage package at 069; later additive features ship separately.
+ const names=(await readdir(dir)).filter(n=>/^\d{3}_[a-z0-9_]+\.sql$/.test(n)&&Number(n.slice(0,3))<=69).sort();
  if(names.length!==69||names.some((n,i)=>Number(n.slice(0,3))!==i+1))throw Error('Review migration range');
  const sources=await Promise.all(names.map(async name=>({name,sql:await readFile(new URL(name,dir),'utf8')})));
  const inventory=await readFile(new URL('../supabase/upgrades/production_schema_inventory.sql',import.meta.url),'utf8');

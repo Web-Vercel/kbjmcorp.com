@@ -74,6 +74,7 @@
 -- 067_china_service_commission_basis.sql 39546fc443c4de263c84395a5c08209c82ec80d5933215d6fa72483b4353b56a
 -- 068_partner_wait_default.sql 702883b84083ba5453dc8fa187ba3cd3b4c27db80efc881bb1df5da1c7abd36b
 -- 069_partner_legacy_commission_coexistence.sql 38870e62e1c80fd181a435aabbc6126eb2fc5d6bb7520a0c1270708e157c3cf7
+-- 070_receipt_operator_trace.sql 83289b1ce2c0c158da40854670bba18d1783c82f5eeeaa9816372abd002c3913
 
 begin;
 select pg_advisory_xact_lock(187654321,130013);
@@ -6617,6 +6618,32 @@ do $$declare definition text;old text;begin
 end $$;
 notify pgrst,'reload schema';
 -- END 069_partner_legacy_commission_coexistence.sql
+
+-- START 070_receipt_operator_trace.sql
+-- Internal, receipt-scoped attribution. No changes to approvals or posted money.
+
+create function public.get_bank_receipt_operator_trace(p_receipts uuid[]) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+begin
+ if not public.account_credential_session_valid() or coalesce(auth.jwt()->>'aal','')<>'aal2' or not exists(select 1 from public.staff_members where user_id=auth.uid() and active and role in ('admin','operator')) then raise exception 'Internal staff required' using errcode='42501';end if;
+ if p_receipts is null or cardinality(p_receipts)>100 then raise exception 'Invalid receipt scope' using errcode='22023';end if;
+ return coalesce((select jsonb_agg(jsonb_build_object(
+  'receiptId',r.id,
+  'prepared',jsonb_build_object('userId',r.prepared_by,'label',coalesce(nullif(pp.label,pu.email),case when ps.role='admin' then '管理员 / Administrator' else '内部员工 / Staff' end),'email',pu.email,'at',r.prepared_at),
+  'reviewed',case when r.reviewed_by is null then null else jsonb_build_object('userId',r.reviewed_by,'label',coalesce(nullif(rp.label,ru.email),case when rs.role='admin' then '管理员 / Administrator' else '内部员工 / Staff' end),'email',ru.email,'at',r.reviewed_at) end
+ ) order by r.id)
+ from public.bank_receipts r
+ left join public.internal_account_profiles pp on pp.user_id=r.prepared_by
+ left join public.staff_members ps on ps.user_id=r.prepared_by
+ left join auth.users pu on pu.id=r.prepared_by
+ left join public.internal_account_profiles rp on rp.user_id=r.reviewed_by
+ left join public.staff_members rs on rs.user_id=r.reviewed_by
+ left join auth.users ru on ru.id=r.reviewed_by
+ where r.id=any(p_receipts) and public.has_ops_capability('finance.read',r.organization_id)), '[]'::jsonb);
+end $$;
+revoke all on function public.get_bank_receipt_operator_trace(uuid[]) from public,anon,authenticated,service_role;
+grant execute on function public.get_bank_receipt_operator_trace(uuid[]) to authenticated;
+-- END 070_receipt_operator_trace.sql
 
 -- Refresh the Data API schema only after the full transaction succeeds.
 notify pgrst, 'reload schema';
