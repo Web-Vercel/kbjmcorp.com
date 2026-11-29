@@ -14,6 +14,12 @@ it('validates dual approval, exact minor units, deduplication and rollback witho
  expect(results.at(-1)?.rows).toEqual([{fixture_users:0,fixture_companies:0}]);
  expect((await db.query('select count(*)::int n from public.wallet_entries')).rows).toEqual([{n:0}]);
 },30000);
+it('validates the hosted rollback probe catches the specific self-review guard',async()=>{
+ const sql=await readFile(new URL('../supabase/verification/preview_independent_review_rollback.sql',import.meta.url),'utf8');
+ const results=await db.exec(sql);
+ expect(results.some(r=>r.rows.some(row=>(row as {receipt_acceptance?:string}).receipt_acceptance==='PASS'))).toBe(true);
+ expect(results.at(-1)?.rows).toEqual([{fixture_users:0,fixture_companies:0}]);
+});
 it('detects client-visible internal bank evidence',async()=>{
  await db.exec('create policy deliberate_bank_leak on public.bank_receipts for select to authenticated using(true)');
  try {await expect(db.exec(probe)).rejects.toThrow(/internal bank evidence/);await db.exec('rollback');}

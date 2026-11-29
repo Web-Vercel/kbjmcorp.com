@@ -39,3 +39,7 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 用户随后提供Preview SQL结果：receipt_found、credited、different_preparer_and_reviewer、expected_test_amount、exactly_one_posting、posting_matches_receipt六项全部true。既有测试款由不同账号制单复核、金额正确且仅记账一次，实际存储证据通过；仍不伪称执行过自批失败尝试。
 
 用户讨论小团队人员显示后授权按判断精简。此轮仅在内部收款详情新增折叠“操作记录”，展示已有prepared_at/reviewed_at，明确温哥华时间，待审核显示“待独立复核”、历史缺失时间显示“暂无记录”。未为显示姓名邮箱新增数据库权限，未猜测历史操作者岗位，未改变客户/代理页面或审批逻辑。完整身份追溯以后按实际需求单独评估。
+
+后续用户明确授权人员追溯，070迁移（保存查询72）报告成功，页面提交8f7dfc5已推送Preview。实际截图出现“人员与时间记录”：制单为管理员/Administrator（11月28日14:32），复核为内部员工/Staff（14:41），两个“账号标识”折叠项可见。只能确认该页面成功加载记录，不能从未展开的标识声称已截图验证具体邮箱。
+
+自批负向检查仍需补证：新增preview_independent_review_rollback.sql（保存查询73），以独立保留ID创建事务内虚构制单/复核人员，特定校验自批报错Independent reviewer required，随后独立批准、重复批准不重复记账、客户端不能审批、缺MFA拒绝等，末尾ROLLBACK并检查保留ID计数为0。不是只读查询，不改现有身份/款项；仅限Preview且必须整段运行。模拟数据库claims不是浏览器登录/MFA证明；用户执行结果尚未取得。
