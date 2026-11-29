@@ -3,6 +3,14 @@ import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,render,screen,within,fireEvent} from '@testing-library/react';
 import Provision from '@/components/live-access/UnifiedAccountProvision';
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+it('keeps sales usable while hiding staff provisioning roles when unavailable',()=>{
+ render(<Provision locale="zh" internal organizations={[]} staffProvisioningEnabled={false}/>);
+ const choices=within(screen.getByLabelText('角色'));
+ expect(choices.getByRole('option',{hidden:true,name:'销售'})).toBeTruthy();
+ for(const name of ['管理员','财务制单','财务复核','广告运营'])expect(choices.queryByRole('option',{hidden:true,name})).toBeNull();
+ fireEvent.change(screen.getByLabelText('角色'),{target:{value:'sales'}});
+ expect(screen.getByLabelText('负责／所属企业')).toBeTruthy();
+});
 it('offers all external identities including agents without internal roles',()=>{
  render(<Provision locale="zh" internal={false} organizations={[]}/>);const roles=within(screen.getByLabelText('角色'));
  for(const name of ['企业客户','代理','投资人（全部业务只读）'])expect(roles.getByRole('option',{hidden:true,name})).toBeTruthy();

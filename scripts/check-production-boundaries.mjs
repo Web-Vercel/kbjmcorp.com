@@ -15,6 +15,10 @@ export function inspectProductionBoundary(env){
  add('preview_test_login_disabled',env.CLIENT_EMAIL_TEST_LOGIN_ENABLED!=='true');
  add('retired_demo_disabled',env.DEMO_LOGIN_ENABLED!=='true');
  add('fictional_acceptance_target_absent',!env.COLLECTIONS_TEST_ORGANIZATION_ID);
+ // Initial staged release: each financial worker needs a separately reviewed activation.
+ add('monthly_automation_disabled',env.MONTHLY_AUTOMATION_ENABLED!=='true');
+ add('automatic_statement_release_disabled',env.MONTHLY_AUTO_RELEASE_ENABLED!=='true');
+ add('partner_automation_disabled',env.PARTNER_AUTOMATION_ENABLED!=='true');
  add('self_service_application_disabled',env.CLIENT_APPLICATIONS_ENABLED!=='true');
  add('sms_disabled',env.SMS_AUTH_ENABLED!=='true');
  return {passed:checks.every(x=>x.passed),configurationOnly:true,providerScopeVerified:false,captchaPairingVerified:false,backupVerified:false,checks};
