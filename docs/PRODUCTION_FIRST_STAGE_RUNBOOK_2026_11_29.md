@@ -1,6 +1,6 @@
 # 首批执行方案（审查版，尚未放行）
 
-当前Production提交db5ce9e；独立本地候选64f3097。用户在Production LIVE运行最终只读检查，截图返回054_candidate_baseline_matches。正式数据库升级尚未执行。文件SHA256见reports/PRODUCTION_070_MANIFEST_2026_11_29.json；不能替换已验收文件。
+当前Production提交db5ce9e；独立本地候选be59333（64f3097加构建前配置拦截）。用户在Production LIVE运行最终只读检查，截图返回054_candidate_baseline_matches。正式数据库升级尚未执行。文件SHA256见reports/PRODUCTION_070_MANIFEST_2026_11_29.json；不能替换已验收文件。
 
 ## 执行顺序
 
