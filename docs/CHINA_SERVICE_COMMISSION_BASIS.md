@@ -21,3 +21,7 @@ After query 69 and a Ready Preview deployment, add Brianna's assignment with **�
 ## Local validation
 
 A single agent serves two fictional companies at 5%: legacy service fee CNY250 yields CNY12.50, China-only CNY200 yields CNY10, cross-border CNY50 excluded. Manual and automatic calculation match; the automatic settlement aggregates CNY22.50 once with no payment. Later customer pricing changes do not alter the pinned published basis. Missing and inconsistent fee detail blocks manual preparation and creates an automation exception. UI/API tests cover explicit basis choice/labels and prohibit browser-supplied base overrides. A networkless PostgreSQL17 concurrency check verifies the new basis under five simultaneous workers with no duplicate settlement or payment.
+
+## Default waiting period
+
+New assignment forms and validated API requests default to **15 calendar days**, for every basis. Explicit customer-agent terms take precedence, including existing 30-day agreements. Saved query **70 新建计佣默认等待15天** (`068_partner_wait_default.sql`) changes only the database insert default; it does not update existing assignments or commission eligibility dates. No runtime flag is required.

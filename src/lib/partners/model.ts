@@ -1,11 +1,12 @@
 import {z} from 'zod';
 const id=z.uuid(),note=z.string().trim().min(3).max(1000),minor=z.string().regex(/^-?[0-9]{1,10}$/),day=z.iso.date();
 const shape={requestId:id,note};
+export const defaultCommissionWaitDays=15;
 export const partnerCommand=z.discriminatedUnion('action',[
  z.object({...shape,action:z.literal('agent_save'),userId:id,email:z.email().max(254),label:z.string().trim().min(3).max(80),revision:z.coerce.number().int().min(0),active:z.boolean()}),
  z.object({...shape,action:z.literal('lead_submit'),company:z.string().trim().min(2).max(180)}),
  z.object({...shape,action:z.literal('lead_review'),id,decision:z.enum(['confirmed','rejected']),organizationId:id.optional()}),
- z.object({...shape,action:z.literal('assignment_save'),agentId:id,organizationId:id,from:day,until:z.union([day,z.literal('')]),rateBps:z.coerce.number().int().min(0).max(10000),basis:z.enum(['service','total','china_service']),waitDays:z.coerce.number().int().min(0).max(365)}),
+ z.object({...shape,action:z.literal('assignment_save'),agentId:id,organizationId:id,from:day,until:z.union([day,z.literal('')]),rateBps:z.coerce.number().int().min(0).max(10000),basis:z.enum(['service','total','china_service']),waitDays:z.coerce.number().int().min(0).max(365).default(defaultCommissionWaitDays)}),
  z.object({...shape,action:z.literal('assignment_end'),id,until:day}),
  z.object({...shape,action:z.literal('refund_policy'),walletId:id,mode:z.enum(['fixed','percent']),value:z.coerce.number().int().min(0).max(99999999)}),
  z.object({...shape,action:z.literal('refund_request'),walletId:id,policyId:id,amountMinor:minor,accepted:z.literal(true)}),

@@ -72,6 +72,7 @@
 -- 065_partner_automatic_settlement.sql 4d61ff3753d7648b0939a2817c2c744d2ccbcf7c28431c304017c48260c3a63f
 -- 066_unified_account_provisioning.sql af04231bfaf12c13cf860c82cc8446d6e334c804e8138a017af23ae53564bca0
 -- 067_china_service_commission_basis.sql 39546fc443c4de263c84395a5c08209c82ec80d5933215d6fa72483b4353b56a
+-- 068_partner_wait_default.sql 702883b84083ba5453dc8fa187ba3cd3b4c27db80efc881bb1df5da1c7abd36b
 
 begin;
 select pg_advisory_xact_lock(187654321,130013);
@@ -6595,6 +6596,12 @@ do $$declare definition text;old text;begin
 end $$;
 notify pgrst,'reload schema';
 -- END 067_china_service_commission_basis.sql
+
+-- START 068_partner_wait_default.sql
+-- Change only the default for future assignments; never update existing terms or commissions.
+
+alter table public.partner_assignments alter column wait_days set default 15;
+-- END 068_partner_wait_default.sql
 
 -- Refresh the Data API schema only after the full transaction succeeds.
 notify pgrst, 'reload schema';

@@ -17,3 +17,8 @@ it('accepts China-service-only assignment terms but never accepts a browser-supp
  expect((await POST(req({...assignment,baseMinor:'1'}))).status).toBe(200);
  expect(m.rpc).toHaveBeenCalledWith('partner_finance_action',{p_action:'assignment_save',p_request:id,p_data:{agentId:id,organizationId:id,from:'2026-11-01',until:'',rateBps:500,basis:'china_service',waitDays:30,note:assignment.note}});
 });
+it('defaults new assignment waits to fifteen days while retaining an explicit thirty-day agreement',async()=>{
+ m.rpc.mockResolvedValue({data:{id,action:'assignment_save'},error:null});const terms={action:'assignment_save',requestId:id,agentId:id,organizationId:id,from:'2026-11-01',until:'',rateBps:500,basis:'china_service',note:'FICTIONAL WAIT AGREEMENT'};
+ expect((await POST(req(terms))).status).toBe(200);expect(m.rpc).toHaveBeenLastCalledWith('partner_finance_action',expect.objectContaining({p_data:expect.objectContaining({waitDays:15})}));
+ expect((await POST(req({...terms,waitDays:30}))).status).toBe(200);expect(m.rpc).toHaveBeenLastCalledWith('partner_finance_action',expect.objectContaining({p_data:expect.objectContaining({waitDays:30})}));
+});
