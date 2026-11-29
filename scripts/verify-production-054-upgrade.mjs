@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {readFile,readdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+const target=process.env.PRODUCTION_UPGRADE_TARGET==='70'?'070':'069';
 const container='kbjm-upgrade-054-'+randomUUID().slice(0,8),actor=randomUUID();let started=false;
 const env={...process.env};for(const k of ['DOCKER_HOST','DOCKER_CONTEXT','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'])delete env[k];
 function docker(args,input=''){return new Promise((resolve,reject)=>{const p=spawn('docker',['--host=unix:///var/run/docker.sock',...args],{env,stdio:['pipe','pipe','pipe']});let out='',err='';p.stdout.on('data',b=>out+=b);p.stderr.on('data',b=>err+=b);p.on('error',reject);p.on('close',code=>code===0?resolve(out):reject(Error(err.slice(-2500))));p.stdin.end(input);});}
@@ -24,8 +25,8 @@ try{
  insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference) values('${actor}','${actor}','CNY','topup',12345,'native preservation','NATIVE-UPGRADE-054');`);
  const state=()=>sql("select jsonb_build_object('users',(select jsonb_agg(to_jsonb(t)) from auth.users t),'wallets',(select jsonb_agg(to_jsonb(t)) from public.client_wallets t),'entries',(select jsonb_agg(to_jsonb(t)) from public.wallet_entries t))");
  await writeFile('/tmp/native-054-extended.json',await sql(await readFile(new URL('../supabase/upgrades/production_extended_inventory.sql',import.meta.url),'utf8')));
- const before=await state();const candidate=await readFile(new URL('../supabase/upgrades/production_054_to_069_candidate.sql',import.meta.url),'utf8');
- await assert.rejects(sql(candidate.replace("select '054_to_069_isolated_candidate_complete'","select 1/0;select '054_to_069_isolated_candidate_complete'")));
+ const before=await state();const candidate=await readFile(new URL(`../supabase/upgrades/production_054_to_${target}_candidate.sql`,import.meta.url),'utf8');
+ await assert.rejects(sql(candidate.replace(`select '054_to_${target}_isolated_candidate_complete'`,`select 1/0;select '054_to_${target}_isolated_candidate_complete'`)));
  assert.equal(await state(),before);assert.equal((await sql("select to_regclass('public.monthly_pricing_rates') is null")).trim(),'t');
  await sql(candidate);assert.equal(await state(),before);
  assert.equal((await sql("select has_function_privilege('service_role','public.run_partner_automation(uuid)','EXECUTE')")).trim(),'f');
@@ -40,5 +41,5 @@ try{
  assert.equal((await restored("select has_function_privilege('service_role','public.run_partner_automation(uuid)','EXECUTE')")).trim(),'f');
  assert.equal((await restored("select count(*) from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity")).trim(),'0');
  assert.equal(await state(),before);
- console.log(JSON.stringify({dumpRestore:true,recoveredRecordsPreserved:true,recoveredRls:true,recoveredWorkerIsolation:true,engine:'PostgreSQL17',upgrade:true,lateFailureRollback:true,recordsPreserved:true,replayRejected:true,workerIsolated:true,network:'none',hostedWrites:0}));
+ console.log(JSON.stringify({target,dumpRestore:true,recoveredRecordsPreserved:true,recoveredRls:true,recoveredWorkerIsolation:true,engine:'PostgreSQL17',upgrade:true,lateFailureRollback:true,recordsPreserved:true,replayRejected:true,workerIsolated:true,network:'none',hostedWrites:0}));
 }finally{if(started)await docker(['rm','-f',container]);}

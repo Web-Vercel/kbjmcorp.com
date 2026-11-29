@@ -5,7 +5,8 @@ import {fixturePrelude} from '../scripts/prepare-production-upgrade.mjs';
 import {prepare054Upgrade} from '../scripts/prepare-production-054-upgrade.mjs';
 import {applyMigrationsThrough} from './fixtures/migrations';
 it('rehearses 054 upgrade rollback, data preservation, test isolation and replay rejection',async()=>{
- const {candidate,readiness}=await prepare054Upgrade();const db=new PGlite();
+ const through=process.env.TEST_PRODUCTION_TARGET==='70'?70:69;
+ const {candidate,readiness}=await prepare054Upgrade({through});const db=new PGlite();
  try{
   await db.exec(fixturePrelude);await applyMigrationsThrough(db,54);
   await db.exec('alter default privileges for role postgres in schema public grant execute on functions to anon,authenticated,service_role;alter default privileges for role postgres in schema public grant all on tables to anon,authenticated,service_role');
@@ -30,13 +31,17 @@ it('rehearses 054 upgrade rollback, data preservation, test isolation and replay
   await expect(db.exec(candidate.replace('-- POSTFLIGHT_PERMISSION_GUARD',
    'grant execute on function public.run_partner_automation(uuid) to authenticated;\n-- POSTFLIGHT_PERMISSION_GUARD'))).rejects.toThrow(/New function permissions differ/);
   await db.exec('rollback');expect(await snapshot()).toEqual(original);
-  await expect(db.exec(candidate.replace("select '054_to_069_isolated_candidate_complete'", "select 1/0;select '054_to_069_isolated_candidate_complete'"))).rejects.toThrow();
+  await expect(db.exec(candidate.replace(`select '054_to_${String(through).padStart(3,'0')}_isolated_candidate_complete'`, `select 1/0;select '054_to_${String(through).padStart(3,'0')}_isolated_candidate_complete'`))).rejects.toThrow();
   await db.exec('rollback');expect(await snapshot()).toEqual(original);
   expect((await db.query("select to_regclass('public.monthly_pricing_rates') obj")).rows).toEqual([{obj:null}]);
   await db.exec(candidate);expect(await snapshot()).toEqual(original);
+  const postflight=await readFile(new URL(`../supabase/verification/production_${String(through).padStart(3,'0')}_isolated_postflight.sql`,import.meta.url),'utf8');
+  const checks=(await db.exec(postflight)).flatMap(r=>r.rows) as {passed:boolean}[];
+  expect(checks).toHaveLength(3);expect(checks.every(c=>c.passed)).toBe(true);
   const actual=(await db.query<{signature:string}>("select oid::regprocedure::text signature,has_function_privilege('anon',oid,'EXECUTE') anon,has_function_privilege('authenticated',oid,'EXECUTE') authenticated,has_function_privilege('service_role',oid,'EXECUTE') service from pg_proc where pronamespace='public'::regnamespace order by 1")).rows.filter(r=>!oldFunctions.includes(r.signature));
   const expected=JSON.parse(await readFile(new URL('./fixtures/production-new-function-permissions.json',import.meta.url),'utf8'));
-  expect(actual).toEqual(expected);
+  if(through===70)expected.push({signature:'get_bank_receipt_operator_trace(uuid[])',anon:false,authenticated:true,service:false});
+  expect(actual).toEqual(expected.sort((a:{signature:string},b:{signature:string})=>a.signature<b.signature?-1:a.signature>b.signature?1:0));
   expect((await db.query("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity")).rows).toEqual([]);
   expect((await db.query("select tablename,policyname from pg_policies where schemaname='public' and ('anon'=any(roles) or 'public'=any(roles))")).rows).toEqual([]);
   expect((await db.query("select has_function_privilege('service_role','public.run_partner_automation(uuid)','EXECUTE') allowed")).rows).toEqual([{allowed:false}]);

@@ -1,0 +1,14 @@
+{
+  "base": "db5ce9e",
+  "schemaFrom": 54,
+  "schemaTo": 70,
+  "mode": "review-only",
+  "automation": "disabled",
+  "hostedWrites": 0,
+  "files": {
+    "supabase/upgrades/production_054_readiness.sql": "72555c26291be608078e634510351661578406213121e448faac1a1834f0e3c7",
+    "supabase/upgrades/production_054_to_070_candidate.sql": "d7f9693471ab0747e2eb4581cf25e55176f03703df0c7c1bc7de56b715e54d76",
+    "supabase/verification/production_070_isolated_postflight.sql": "9ebb91445065cba6fe7975d40fdf2706d7aa72ae64927948ffeb1674cbbff829",
+    "supabase/migrations/070_receipt_operator_trace.sql": "83289b1ce2c0c158da40854670bba18d1783c82f5eeeaa9816372abd002c3913"
+  }
+}
