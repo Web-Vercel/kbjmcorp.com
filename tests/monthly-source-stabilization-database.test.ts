@@ -10,7 +10,7 @@ const owner=randomUUID();
 async function role(name:string,sql:string,args:unknown[]=[]){return db.transaction(async tx=>{await tx.exec(`set local role ${name}`);await tx.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claims','{\"aal\":\"aal2\"}',true)",[owner]);return (await tx.query<any>(sql,args)).rows;});}
 beforeAll(async()=>{db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,phone text,phone_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb)$$;grant usage on schema public,auth to anon,authenticated,service_role;`);await applyMigrationsThrough(db,64);await db.query("insert into auth.users(id) values($1)",[owner]);await db.query("insert into public.staff_members(user_id,role) values($1,'admin')",[owner]);const dates=(await db.query<any>("select (date_trunc('month',now() at time zone 'UTC')-interval '1 month')::date::text m,(date_trunc('month',now() at time zone 'UTC')-interval '1 day')::date::text u")).rows[0];month=dates.m;until=dates.u;},30000);
 afterAll(async()=>{await db?.close();});
-async function fixture(options:{authorize?:boolean;optional?:boolean;customerCanada?:number;max?:number;credit?:number;spend?:string;reuse?:{org:string;account:string};transform?:(s:any)=>void}={}){
+async function fixture(options:{authorize?:boolean;optional?:boolean;customerCanada?:number;max?:number;credit?:number;spend?:string;reuse?:{org:string;account:string};beforeClaim?:(org:string,binding:string)=>Promise<void>;transform?:(s:any)=>void}={}){
  const org=options.reuse?.org||randomUUID(),account=options.reuse?.account||'adacct_test_'+randomUUID();if(!options.reuse)await db.query("insert into public.organizations(id,name) values($1,'FICTIONAL RELEASE TEST')",[org]);
  const report={version:'ads-readonly-v1',account:{id:account,name:'FICTIONAL RELEASE',currency_code:'CAD',timezone:'UTC'},since:month,until,check:'matched',startBoundary:'requested',endBoundary:'exclusive',dailySpendMicros:options.spend||'100000000',periodSpendMicros:options.spend||'100000000',missingDates:[],rawSha256:'a'.repeat(64),rawResponses:[{path:'/ad_account',body:'FICTIONAL API'}],daily:Array.from({length:Number(until.slice(-2))},(_,i)=>({date:month.slice(0,8)+String(i+1).padStart(2,'0'),spendMicros:i?'0':options.spend||'100000000',impressions:'1',clicks:'0'}))};
  if(options.customerCanada!==undefined)await db.query('insert into public.monthly_pricing_rates(organization_id,effective_month,canada_bps,created_by) values($1,$2,$3,$4)',[org,month,options.customerCanada,owner]);
@@ -19,6 +19,7 @@ async function fixture(options:{authorize?:boolean;optional?:boolean;customerCan
  await role('authenticated',"select public.configure_monthly_automation($1,true,'FICTIONAL FEES',$2::date)",[binding,month]);
  if(options.optional){const rates=(await role('authenticated','select public.get_monthly_auto_release_rates($1) result',[binding]))[0].result;await role('authenticated',"select public.configure_monthly_auto_release($1,true,null::bigint,null::integer,'OPTIONAL LIMITS AUTHORIZATION',$2::text)",[binding,rates.token]);}
  else if(options.authorize!==false)await role('authenticated',"select public.configure_monthly_auto_release($1,true,1500,2000,500,$2,5000,'FICTIONAL EXPLICIT AUTO RELEASE AND PREPAID DEBIT')",[binding,options.max??100000]);
+ if(options.beforeClaim)await options.beforeClaim(org,binding);
  const job=(await role('service_role','select public.claim_monthly_automation($1) result',[account]))[0].result;
  // Historical fixtures seed the queue month; normal scheduled claims only target the latest closed month.
  if(job.month!==month.slice(0,7)){await db.query('update public.monthly_automation_jobs set month=$2::date where id=$1',[job.id,month]);job.month=month.slice(0,7);}
@@ -78,4 +79,42 @@ it('permits only the two bound advertisers to open independent test wallets, req
  const other=await fixture();await expect(role('authenticated','select public.open_preview_test_wallet($1)',[other.org])).rejects.toThrow(/Authorized test organization/);
  await seedEarlier(other);expect((await observe(other)).state).toBe('stable');await complete(other);
  expect((await role('service_role','select public.release_automatic_month($1,$2) result',[other.account,legacy]))[0].result).toMatchObject({state:'manual_required',reason:'test_scope'});
+});
+
+async function installNewCustomerRates(org:string,binding:string){
+ await db.query('insert into public.monthly_pricing_rates(organization_id,effective_month,canada_bps,china_bps,transfer_bps,created_by) values($1,$2,1000,1500,300,$3)',[org,month,owner]);
+ const rates=(await role('authenticated','select public.get_monthly_auto_release_rates($1) result',[binding]))[0].result;
+ expect(rates).toMatchObject({canada_bps:1000,china_bps:1500,transfer_bps:300});
+ await role('authenticated',"select public.configure_monthly_auto_release($1,true,null::bigint,null::integer,'REAUTHORIZE CUSTOMER 10 15 3',$2::text)",[binding,rates.token]);
+}
+async function prepareWithFunds(f:any){
+ await seedEarlier(f);expect((await observe(f)).state).toBe('stable');await complete(f);
+ const wallet=(await db.query<any>("insert into public.client_wallets(organization_id,currency) values($1,'CNY') on conflict(organization_id,currency) do update set currency=excluded.currency returning id",[f.org])).rows[0].id;
+ await db.query("insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference) values($1,$2,'CNY','topup',100000,'FICTIONAL RATE AUDIT CREDIT',$3)",[wallet,f.org,randomUUID()]);
+ return wallet;
+}
+it('uses 10/15/3 customer rates after fresh consent for newly created monthly tasks, and publishes exactly once',async()=>{
+ const f=await fixture({optional:true,beforeClaim:installNewCustomerRates});
+ expect(f.snapshot.canadaRule.basisPoints).toBe(1000);expect(f.snapshot.chinaRule.basisPoints).toBe(1500);expect(f.snapshot.transferRule.basisPoints).toBe(300);
+ const wallet=await prepareWithFunds(f);
+ expect((await role('service_role','select public.release_automatic_month($1,null) result',[f.account]))[0].result.state).toBe('published');
+ expect((await db.query<any>('select total_cny_minor from public.monthly_client_statements where binding_id=$1',[f.binding])).rows[0].total_cny_minor).toBe(12980);
+ expect((await db.query<any>('select sum(amount_minor)::text amount from public.wallet_entries where wallet_id=$1',[wallet])).rows[0].amount).toBe('87020');
+ expect((await role('service_role','select public.release_automatic_month($1,null) result',[f.account]))[0].result.state).toBe('idle');
+});
+it('does not silently reprice or release an existing old-rate task when the administrator reauthorizes',async()=>{
+ const f=await fixture({optional:true});const wallet=await prepareWithFunds(f);
+ await installNewCustomerRates(f.org,f.binding);
+ expect((await role('service_role','select public.release_automatic_month($1,null) result',[f.account]))[0].result).toMatchObject({state:'manual_required',reason:'authorization_changed'});
+ expect((await db.query('select id from public.monthly_client_statements where binding_id=$1',[f.binding])).rows).toHaveLength(0);
+ expect((await db.query<any>('select sum(amount_minor)::text amount from public.wallet_entries where wallet_id=$1',[wallet])).rows[0].amount).toBe('100000');
+});
+it('does not requeue a task already blocked for changed rates merely by saving fresh authorization',async()=>{
+ const f=await fixture({optional:true});await prepareWithFunds(f);
+ await db.query('insert into public.monthly_pricing_rates(organization_id,effective_month,canada_bps,china_bps,transfer_bps,created_by) values($1,$2,1000,1500,300,$3)',[f.org,month,owner]);
+ expect((await role('service_role','select public.release_automatic_month($1,null) result',[f.account]))[0].result).toMatchObject({state:'manual_required',reason:'rates_changed'});
+ const rates=(await role('authenticated','select public.get_monthly_auto_release_rates($1) result',[f.binding]))[0].result;
+ await role('authenticated',"select public.configure_monthly_auto_release($1,true,null::bigint,null::integer,'REAUTHORIZE AFTER RATE BLOCK',$2::text)",[f.binding,rates.token]);
+ expect((await role('service_role','select public.release_automatic_month($1,null) result',[f.account]))[0].result.state).toBe('idle');
+ expect((await db.query('select id from public.monthly_client_statements where binding_id=$1',[f.binding])).rows).toHaveLength(0);
 });
