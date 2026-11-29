@@ -10,3 +10,15 @@
 .details dl > div {display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:7px 0;}
 .details dd {margin:0;overflow-wrap:anywhere;white-space:pre-wrap;}
 @media(max-width:640px) {.header {flex-direction:column;gap:8px;}.amount {text-align:left;}.details dl > div {grid-template-columns:1fr;gap:4px;}}
+
+.companySelector {display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+.companyField {flex:1 1 400px;min-width:0;max-width:760px;}
+.companyField > label {display:block;margin:0 0 10px;font-size:14px;line-height:1.5;color:#62716c;}
+.selectControl {position:relative;}
+.selectControl select {display:block;box-sizing:border-box;width:100%;min-height:52px;padding:12px 48px 12px 16px;appearance:none;-webkit-appearance:none;background:#fff;border:1px solid #b8ccc3;border-radius:8px;color:#245b86;font:inherit;font-size:16px;font-weight:600;line-height:1.6;cursor:pointer;}
+.selectControl select:hover {border-color:#008568;}
+.selectControl select:focus-visible {outline:3px solid #a3bf49;outline-offset:3px;border-color:#008568;}
+.selectControl select option {font-weight:400;color:#245b86;background:#fff;}
+.selectControl svg {position:absolute;right:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:#386454;pointer-events:none;}
+.companySelector > button {flex:0 0 auto;min-height:52px;margin:0;}
+@media(max-width:640px) {.companyField {flex-basis:100%;max-width:none;}.companySelector > button {width:100%;}.selectControl select {font-size:16px;}}

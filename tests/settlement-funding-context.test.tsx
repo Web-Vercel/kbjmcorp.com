@@ -2,7 +2,7 @@ import {it,expect,vi,beforeEach} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 const m=vi.hoisted(()=>({rpc:vi.fn(),from:vi.fn()}));
 vi.mock('@/lib/operations/server',()=>({requireOperations:async()=>({context:{owner:true,canPrepare:true,canReview:true},user:{id:'admin'},client:{rpc:m.rpc,from:m.from}})}));
-vi.mock('@/lib/collections/test-mode',()=>({collectionTestOrganization:()=>null}));
+vi.mock('@/lib/collections/test-mode',()=>({authorizedTestOrganization:async()=>false,collectionTestOrganization:()=>null}));
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn(),push:vi.fn()}),notFound:()=>{throw new Error('NOT_FOUND');}}));
 import Page from '@/app/[locale]/operations/settlements/page';
 const id=(n:number)=>`b0000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -18,5 +18,5 @@ it('does not hide independently reviewed drafts when advisory reads fail or impl
  m.rpc.mockImplementation(async(name:string)=>name==='get_month_close_overview'||name==='get_statement_question_workbench'?{data:null,error:{message:'PRIVATE'}}:{data:name==='list_monthly_settlements'?[draft]:[],error:null});const html=await render();expect(html).toContain('正式发布并扣余额 CNY 400.00');expect(html).toContain('资金核算暂不可用');expect(html).toContain('暂时无法显示余额');expect(html).not.toContain('CNY 0.00');expect(html).not.toContain('PRIVATE');
 });
 it('preserves cross-month recent-record browsing without pretending to aggregate all months together',async()=>{
- const html=await render('');expect(m.rpc.mock.calls.map(c=>c[0])).not.toContain('get_month_close_overview');expect(m.rpc.mock.calls.map(c=>c[0])).not.toContain('get_statement_question_workbench');expect(html).toContain('选择结算月份后');expect(html).toContain('month=2024-01');
+ const html=await render('');expect(m.rpc.mock.calls.map(c=>c[0])).not.toContain('get_month_close_overview');expect(m.rpc.mock.calls.map(c=>c[0])).not.toContain('get_statement_question_workbench');expect(html).toContain('暂时无法显示余额');expect(html).not.toContain('CNY 0.00');expect(html).toContain('month=2024-01');
 });

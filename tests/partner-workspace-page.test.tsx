@@ -63,3 +63,8 @@ it('allows administrators to revisit a saved agent agreement independently of th
  m.rpc.mockResolvedValue({data:{...data(true),agents:[{id,user_id:id,label:'SAVED AGENT',active:true,revision:3,email:'agent@example.test',agreement:'SAVED AGENT IDENTITY AGREEMENT'}]},error:null});
  const html=renderToStaticMarkup(await Workspace({...props,view:'settings',internal:true}));expect(html).toContain('查看已保存的身份与协议说明');expect(html).toContain('SAVED AGENT IDENTITY AGREEMENT');expect(html).toContain('当前版本：');
 });
+it('labels legacy cross-border-inclusive and China-only commission bases separately for multi-client agents',async()=>{
+ const clients=[{id,agent_id:id,organization_id:id,name:'FICTIONAL LEGACY COMPANY',valid_from:'2026-11-01',valid_until:null,rate_bps:500,basis:'service',wait_days:30},{id:'d0000000-0000-4000-8000-000000000002',agent_id:id,organization_id:'d0000000-0000-4000-8000-000000000002',name:'FICTIONAL CHINA ONLY COMPANY',valid_from:'2026-11-01',valid_until:null,rate_bps:500,basis:'china_service',wait_days:30}];
+ m.rpc.mockResolvedValue({data:{...data(true),clients},error:null});const internal=renderToStaticMarkup(await Workspace({...props,view:'clients',internal:true}));expect(internal).toContain('value="china_service"');expect(internal).toContain('中国服务费（不含跨境费用）');expect(internal).toContain('账单服务费（含客户承担的跨境费用）');
+ m.rpc.mockResolvedValue({data:{...data(),clients},error:null});const legacy=renderToStaticMarkup(await Workspace({...props,view:'clients'}));expect(legacy).toContain('账单服务费（含客户承担的跨境费用）');m.rpc.mockResolvedValue({data:{...data(),clients:[clients[1],clients[0]]},error:null});const china=renderToStaticMarkup(await Workspace({...props,view:'clients'}));expect(china).toContain('中国服务费（不含跨境费用）');
+});

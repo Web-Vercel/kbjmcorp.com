@@ -1,0 +1,266 @@
+[
+  {
+    "signature": "auto_release_effective_rates(uuid,date)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "claim_monthly_automation(text)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "claim_statement_recheck(text)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "complete_monthly_automation(uuid,uuid,jsonb,jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "complete_monthly_automation_verified_core(uuid,uuid,jsonb,jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "configure_monthly_auto_release(uuid,boolean,bigint,integer,text,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "configure_monthly_auto_release(uuid,boolean,integer,integer,integer,bigint,integer,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "configure_monthly_automation(uuid,boolean,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "configure_monthly_automation(uuid,boolean,text,date)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "configure_partner_automation(uuid,boolean,date,bigint,bigint,integer,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "fail_monthly_automation(uuid,uuid,text)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "get_account_billing_overview(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "get_auto_release_state(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "get_client_statement_adjustments(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "get_home_attention_before_partner_automation()",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "get_monthly_auto_release_rates(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "get_monthly_verification_state(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "list_internal_account_profiles()",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "list_managed_accounts_before_internal_profiles()",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "list_monthly_adjustments(uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "list_preview_billing_test_companies(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "lock_auto_release_source()",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "lock_billing_dispute_wallet()",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "monthly_difference_unresolved(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "monthly_source_fingerprint(jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "monthly_source_rows_valid(jsonb,date)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "monthly_source_window_ready(date,text,timestamp with time zone)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "observe_monthly_source(uuid,uuid,jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "open_preview_test_wallet(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "partner_automation_snapshot(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "partner_commission_base(uuid,text)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "partner_finance_action_manual_core(text,uuid,jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "post_monthly_statement_internal(uuid,text,jsonb,uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "prepare_monthly_adjustment(uuid,uuid,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "preview_billing_test_org(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "provision_internal_account(uuid,text,text,text,text,boolean)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "publish_monthly_adjustment(uuid,uuid)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "read_partner_automation()",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "record_statement_recheck(uuid,uuid,jsonb)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "reject_review_after_publication()",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "release_automatic_month(text,uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "review_monthly_adjustment(uuid,text,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  },
+  {
+    "signature": "run_partner_automation(uuid)",
+    "anon": false,
+    "authenticated": false,
+    "service": false
+  },
+  {
+    "signature": "set_internal_account_state(uuid,boolean,integer,text)",
+    "anon": false,
+    "authenticated": true,
+    "service": false
+  }
+]

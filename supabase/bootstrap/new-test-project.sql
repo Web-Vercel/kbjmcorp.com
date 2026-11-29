@@ -59,6 +59,21 @@
 -- 052_live_client_projects.sql f5ea506f7a7ecaaf9eed04e89b291374b1839c6d96742ec5bef1cafc714da7fa
 -- 053_live_client_company_profiles.sql 12d3471f184a2ca41a23d6a15e3b421dc1f709e66ff53dcdde23c466def68dee
 -- 054_investor_password_login.sql 474bcbc50db4adbc0b3e1b15938001c0a6ccdb88ea2bf412c6350723aa69e5df
+-- 055_monthly_pricing_rates.sql 01fe5aeded27081dc9ac533c0bb636493651917c379740cc78506e2f337913a3
+-- 056_monthly_automation_jobs.sql 2559427f79b5c01681ec806f63eea048afe0ac6adea1641676b4eda237eb5864
+-- 057_monthly_automation_first_month.sql f1b0354c4940c50ce6fa1863a553dfec1180bb115e4e1c671151dc3f51848476
+-- 058_account_billing_overview.sql 7877a831fc921d3cbe7688d890867e9cb646b59c03333646ddd653ff2c4b14b9
+-- 059_automatic_statement_release.sql c9475056f5025a795916b57749cf4d17682af539687a322d0e390d174027957a
+-- 060_automatic_release_pricing_defaults.sql fd5f72a138ad0408dabb95357466d60c00b6234b011b04624a609271d3503bee
+-- 061_monthly_source_stabilization.sql e9cf1282e5448cf0ed45d244c5d5a31f15c05e92c9610ee3cca9a19096ea945b
+-- 062_monthly_statement_adjustments.sql 079e40574994ead6c981c4c41e5b5f6fee14fcbb0c5da49e71999d1324d5e940
+-- 063_api_monthly_billing_readiness.sql e230564711fc64890791f6c7e9cd6aa3e97402865a64371172103c415ca68152
+-- 064_authorized_preview_billing_accounts.sql be3a58a102b777bd102b60faacf473454554f73536685e48162ad82d0477128f
+-- 065_partner_automatic_settlement.sql 4d61ff3753d7648b0939a2817c2c744d2ccbcf7c28431c304017c48260c3a63f
+-- 066_unified_account_provisioning.sql af04231bfaf12c13cf860c82cc8446d6e334c804e8138a017af23ae53564bca0
+-- 067_china_service_commission_basis.sql 39546fc443c4de263c84395a5c08209c82ec80d5933215d6fa72483b4353b56a
+-- 068_partner_wait_default.sql 702883b84083ba5453dc8fa187ba3cd3b4c27db80efc881bb1df5da1c7abd36b
+-- 069_partner_legacy_commission_coexistence.sql 38870e62e1c80fd181a435aabbc6126eb2fc5d6bb7520a0c1270708e157c3cf7
 
 begin;
 select pg_advisory_xact_lock(187654321,130013);
@@ -67,7 +82,7 @@ begin
  if to_regclass('auth.users') is null or not exists(select 1 from pg_roles where rolname='authenticated') or not exists(select 1 from pg_roles where rolname='service_role') then
   raise exception 'Supabase Auth schema and roles required; nothing was initialized';
  end if;
- if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('account_credential_operations','account_credential_state','ad_accounts','ad_sync_runs','ads_monthly_coverage_checks','ads_monthly_coverage_reviews','ads_reporting_bindings','ads_reporting_snapshots','ads_source_handoffs','agency_fee_rule_drafts','agency_quote_derivations','agency_quote_lifecycle','agency_quote_snapshots','audit_events','auth_rate_limits','balance_refunds','bank_receipts','billing_fx_quotes','campaign_metrics_daily','campaigns','client_contracts','client_operating_links','client_profiles','client_statement_read_receipts','client_topups','client_wallets','collection_accounts','crm_contacts','crm_opportunities','customer_application_history','customer_applications','customer_invites','finance_access','inquiries','inquiry_notes','live_access_accounts','live_sales_updates','memberships','monthly_ad_report_lines','monthly_ad_reports','monthly_client_statements','monthly_settlement_drafts','monthly_settlement_reviews','operating_units','ops_reconciliations','ops_source_packets','organizations','partner_actions','partner_agents','partner_assignments','partner_commissions','partner_file_visibility','partner_files','partner_leads','partner_payments','partner_settlement_items','partner_settlements','project_activity','project_reviews','project_submissions','projects','refund_policies','service_request_messages','service_requests','staff_members','staff_unit_roles','upstream_payment_allocations','upstream_payment_records','upstream_payment_reversals','upstream_payment_reviews','upstream_reversal_reviews','wallet_collection_accounts','wallet_entries')) then
+ if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('account_credential_operations','account_credential_state','ad_accounts','ad_sync_runs','ads_monthly_coverage_checks','ads_monthly_coverage_reviews','ads_reporting_bindings','ads_reporting_snapshots','ads_source_handoffs','agency_fee_rule_drafts','agency_quote_derivations','agency_quote_lifecycle','agency_quote_snapshots','audit_events','auth_rate_limits','balance_refunds','bank_receipts','billing_fx_quotes','campaign_metrics_daily','campaigns','client_contracts','client_operating_links','client_profiles','client_statement_read_receipts','client_topups','client_wallets','collection_accounts','crm_contacts','crm_opportunities','customer_application_history','customer_applications','customer_invites','finance_access','inquiries','inquiry_notes','internal_account_profiles','live_access_accounts','live_sales_updates','memberships','monthly_ad_report_lines','monthly_ad_reports','monthly_adjustment_drafts','monthly_adjustment_publications','monthly_adjustment_reviews','monthly_auto_release_policies','monthly_auto_release_runs','monthly_automation_jobs','monthly_automation_settings','monthly_client_statements','monthly_pricing_rates','monthly_settlement_drafts','monthly_settlement_reviews','monthly_source_observations','monthly_statement_differences','monthly_statement_rechecks','operating_units','ops_reconciliations','ops_source_packets','organizations','partner_actions','partner_agents','partner_assignments','partner_automation_authorizations','partner_automation_policies','partner_automation_status','partner_commissions','partner_file_visibility','partner_files','partner_leads','partner_payments','partner_settlement_items','partner_settlements','project_activity','project_reviews','project_submissions','projects','refund_policies','service_request_messages','service_requests','staff_members','staff_unit_roles','upstream_payment_allocations','upstream_payment_records','upstream_payment_reversals','upstream_payment_reviews','upstream_reversal_reviews','wallet_collection_accounts','wallet_entries')) then
   raise exception 'Existing application objects detected. Stop and inspect migration history; do not overwrite';
  end if;
 end;
@@ -4924,6 +4939,1684 @@ begin
 end $$;
 notify pgrst, 'reload schema';
 -- END 054_investor_password_login.sql
+
+-- START 055_monthly_pricing_rates.sql
+create table public.monthly_pricing_rates (
+  revision bigint generated always as identity primary key,
+  organization_id uuid references public.organizations(id),
+  effective_month date not null check (extract(day from effective_month) = 1 and effective_month between date '2000-01-01' and date '9999-12-01'),
+  canada_bps integer check (canada_bps between 0 and 10000),
+  china_bps integer check (china_bps between 0 and 10000),
+  transfer_bps integer check (transfer_bps between 0 and 10000),
+  created_at timestamptz not null default now(),
+  created_by uuid not null default auth.uid() references auth.users(id),
+  check (organization_id is not null or (canada_bps is not null and china_bps is not null and transfer_bps is not null))
+);
+
+create index monthly_pricing_rates_lookup on public.monthly_pricing_rates
+  (organization_id, effective_month desc, revision desc);
+
+alter table public.monthly_pricing_rates enable row level security;
+revoke all on public.monthly_pricing_rates from public, anon, authenticated;
+grant select on public.monthly_pricing_rates to authenticated;
+grant insert (organization_id, effective_month, canada_bps, china_bps, transfer_bps)
+  on public.monthly_pricing_rates to authenticated;
+
+create policy monthly_pricing_rates_read on public.monthly_pricing_rates for select to authenticated
+  using ((select public.has_staff_access(array['admin']::text[])));
+create policy monthly_pricing_rates_insert on public.monthly_pricing_rates for insert to authenticated
+  with check ((select public.has_staff_access(array['admin']::text[])));
+-- END 055_monthly_pricing_rates.sql
+
+-- START 056_monthly_automation_jobs.sql
+-- Explicit opt-in, leased background preparation. No review, publication or ledger rights.
+
+create table public.monthly_automation_settings (
+ binding_id uuid primary key references public.ads_reporting_bindings(id),
+ enabled boolean not null default false, agreement text not null check(char_length(btrim(agreement)) between 3 and 1000),
+ authorized_by uuid not null references auth.users(id), revision integer not null default 1,
+ updated_at timestamptz not null default now()
+);
+create table public.monthly_automation_jobs (
+ id uuid primary key default gen_random_uuid(),binding_id uuid not null references public.ads_reporting_bindings(id),
+ month date not null check(extract(day from month)=1),settings_revision integer not null,
+ agreement text not null,authorized_by uuid not null references auth.users(id),
+ state text not null default 'pending' check(state in ('pending','running','retry','failed','prepared','cancelled')),
+ attempts integer not null default 0, available_at timestamptz not null default now(),
+ lease_token uuid,lease_until timestamptz,error_code text,
+ source_id uuid references public.ads_reporting_snapshots(id),quote_id uuid references public.agency_quote_snapshots(id),draft_id uuid references public.monthly_settlement_drafts(id),
+ created_at timestamptz not null default now(),updated_at timestamptz not null default now(),unique(binding_id,month)
+);
+alter table public.monthly_automation_settings enable row level security;
+alter table public.monthly_automation_jobs enable row level security;
+revoke all on public.monthly_automation_settings,public.monthly_automation_jobs from public,anon,authenticated,service_role;
+grant select on public.monthly_automation_settings,public.monthly_automation_jobs to authenticated;
+create policy automation_settings_admin on public.monthly_automation_settings for select to authenticated using(public.has_staff_access(array['admin']::text[]));
+create policy automation_jobs_admin on public.monthly_automation_jobs for select to authenticated using(public.has_staff_access(array['admin']::text[]));
+create function public.configure_monthly_automation(p_binding uuid,p_enabled boolean,p_agreement text) returns integer
+language plpgsql security definer set search_path='' as $$
+declare v integer;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ if p_agreement is null or char_length(btrim(p_agreement)) not between 3 and 1000 or p_enabled is null then raise exception 'Agreement required' using errcode='22023';end if;
+ perform 1 from public.ads_reporting_bindings where id=p_binding and active for update;
+ if not found then raise exception 'Active binding required' using errcode='22023';end if;
+ insert into public.monthly_automation_settings(binding_id,enabled,agreement,authorized_by) values(p_binding,p_enabled,btrim(p_agreement),auth.uid())
+ on conflict(binding_id) do update set enabled=excluded.enabled,agreement=excluded.agreement,authorized_by=excluded.authorized_by,revision=public.monthly_automation_settings.revision+1,updated_at=now() returning revision into v;
+ update public.monthly_automation_jobs set state='cancelled',lease_token=null,lease_until=null,updated_at=now() where binding_id=p_binding and state in ('pending','running','retry','failed');
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_automation_setting',p_binding,'UPDATE',jsonb_build_object('enabled',p_enabled,'revision',v,'no_publication',true));
+ return v;
+end $$;
+create function public.claim_monthly_automation(p_account text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;bound public.ads_reporting_bindings%rowtype;token uuid:=gen_random_uuid();r jsonb;
+begin
+ -- Grants, rather than forged staff JWTs, authorize the worker.
+ insert into public.monthly_automation_jobs(binding_id,month,settings_revision,agreement,authorized_by)
+ select b.id,date_trunc('month',now() at time zone s.timezone)::date-interval '1 month',c.revision,c.agreement,c.authorized_by
+ from public.monthly_automation_settings c join public.ads_reporting_bindings b on b.id=c.binding_id
+ join public.staff_members a on a.user_id=c.authorized_by and a.active and a.role='admin'
+ join lateral(select timezone from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc limit 1)s on true
+ where c.enabled and b.active and b.account_id=p_account on conflict(binding_id,month) do update set state='pending',settings_revision=excluded.settings_revision,agreement=excluded.agreement,authorized_by=excluded.authorized_by,attempts=0,available_at=now(),error_code=null where public.monthly_automation_jobs.state='cancelled';
+ update public.monthly_automation_jobs set state='failed',error_code='attempts_exhausted',lease_token=null,lease_until=null where state='running' and lease_until<now() and attempts>=5;
+ select q.* into j from public.monthly_automation_jobs q join public.monthly_automation_settings c on c.binding_id=q.binding_id and c.enabled and c.revision=q.settings_revision
+ join public.ads_reporting_bindings b on b.id=q.binding_id and b.active and b.account_id=p_account
+ join public.staff_members a on a.user_id=q.authorized_by and a.active and a.role='admin'
+ where q.attempts<5 and q.available_at<=now() and (q.state in ('pending','retry') or (q.state='running' and q.lease_until<now()))
+ order by q.month,q.created_at for update of q skip locked limit 1;
+ if not found then return null;end if;
+ update public.monthly_automation_jobs set state='running',attempts=attempts+1,lease_token=token,lease_until=now()+interval '5 minutes',updated_at=now() where id=j.id;
+ select * into bound from public.ads_reporting_bindings where id=j.binding_id;
+ select jsonb_build_object('id',j.id,'bindingId',bound.id,'organizationId',bound.organization_id,'accountId',bound.account_id,'month',to_char(j.month,'YYYY-MM'),'agreement',j.agreement,'leaseToken',token,
+ 'systemRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id is null and effective_month<=j.month order by effective_month desc,revision desc limit 1)x),
+ 'customerRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id=bound.organization_id and effective_month<=j.month order by effective_month desc,revision desc limit 1)x)) into r;
+ return r;
+end $$;
+create function public.fail_monthly_automation(p_job uuid,p_lease uuid,p_code text) returns boolean
+language plpgsql security definer set search_path='' as $$
+begin
+ if p_code not in ('source_unavailable','source_not_ready','reference_unavailable','scope_conflict','storage_unavailable') then raise exception 'Invalid error code' using errcode='22023';end if;
+ update public.monthly_automation_jobs set state=case when attempts>=5 then 'failed' else 'retry' end,error_code=p_code,available_at=now()+make_interval(mins=>15*(2^least(attempts,5))::integer),lease_token=null,lease_until=null,updated_at=now()
+ where id=p_job and state='running' and lease_token=p_lease and lease_until>now();
+ return found;
+end $$;
+create function public.complete_monthly_automation(p_job uuid,p_lease uuid,p_report jsonb,p_snapshot jsonb) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;b public.ads_reporting_bindings%rowtype;c public.monthly_automation_settings%rowtype;sid uuid;qid uuid;did uuid;resolved jsonb;cad bigint;rev integer;
+begin
+ select * into j from public.monthly_automation_jobs where id=p_job for update;
+ if not found or j.state<>'running' or j.lease_token is distinct from p_lease or j.lease_until<=now() then raise exception 'Lease expired' using errcode='40001';end if;
+ select * into c from public.monthly_automation_settings where binding_id=j.binding_id for share;
+ select * into b from public.ads_reporting_bindings where id=j.binding_id for update;
+ if not c.enabled or c.revision<>j.settings_revision or not b.active or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Automation paused' using errcode='42501';end if;
+ if exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=j.month) or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=j.month) or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=j.month and published_at is not null) then raise exception 'Existing draft requires investigation' using errcode='40001';end if;
+ if p_report->>'version' is distinct from 'ads-readonly-v1' or p_report#>>'{account,id}' is distinct from b.account_id or p_report#>>'{account,currency_code}' is distinct from 'CAD'
+ or p_report->>'since' is distinct from j.month::text or p_report->>'until' is distinct from (j.month+interval '1 month'-interval '1 day')::date::text
+ or coalesce(p_report->>'rawSha256','') !~ '^[a-f0-9]{64}$' or jsonb_typeof(p_report->'rawResponses') is distinct from 'array' then raise exception 'Source mismatch' using errcode='22023';end if;
+ insert into public.ads_reporting_snapshots(request_id,account_id,account_name,currency,timezone,since,until,check_status,daily_spend_micros,period_spend_micros,report,created_by)
+ values(j.id,b.account_id,p_report#>>'{account,name}','CAD',p_report#>>'{account,timezone}',j.month,(p_report->>'until')::date,p_report->>'check',(p_report->>'dailySpendMicros')::numeric,(p_report->>'periodSpendMicros')::numeric,p_report,j.authorized_by) returning id into sid;
+ resolved:=public.resolve_ads_month(sid);
+ if resolved->>'ready' is distinct from 'true' then raise exception 'Incomplete source' using errcode='23514';end if;
+ cad:=round((resolved->>'amount_micros')::numeric/10000,0)::bigint;
+ if p_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or p_snapshot->>'status' is distinct from 'draft' or p_snapshot->>'rateMode' is distinct from 'automatic'
+ or p_snapshot->>'sourceCadMinor' is distinct from cad::text or coalesce(p_snapshot->>'finalMinor','') !~ '^[0-9]{1,18}$'
+ or p_snapshot#>>'{referenceProof,billingMonth}' is distinct from to_char(j.month,'YYYY-MM') or p_snapshot#>>'{referenceProof,policy}' is distinct from 'month_end_last_published'
+ or p_snapshot#>>'{automation,bindingId}' is distinct from b.id::text or p_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Quote mismatch' using errcode='22023';end if;
+ -- Pin the actual immutable source ID, not a worker-generated placeholder.
+ p_snapshot:=jsonb_set(p_snapshot,'{automation,sourceId}',to_jsonb(sid::text));
+ insert into public.ads_source_handoffs(snapshot_id,binding_id,note,shared_by) values(sid,b.id,'Automatic monthly source; no customer publication.',j.authorized_by);
+ perform pg_advisory_xact_lock(hashtextextended(b.organization_id::text||j.month::text,0));
+ select coalesce(max(revision),0)+1 into rev from public.agency_quote_snapshots where organization_id=b.organization_id and period=j.month;
+ insert into public.agency_quote_snapshots(organization_id,period,revision,request_id,request_fingerprint,private_snapshot,created_by)
+ values(b.organization_id,j.month,rev,j.id,encode(sha256(convert_to(p_snapshot::text,'UTF8')),'hex'),p_snapshot,j.authorized_by) returning id into qid;
+ insert into public.monthly_settlement_drafts(organization_id,binding_id,snapshot_id,quote_id,month,source_cad_minor,total_cny_minor,agreement_reference,note,prepared_by,coverage_kind,coverage_check_id)
+ values(b.organization_id,b.id,sid,qid,j.month,cad,(p_snapshot->>'finalMinor')::bigint,j.agreement,'Automated preparation; independent review required.',j.authorized_by,resolved->>'coverage_kind',(resolved->>'coverage_check_id')::uuid) returning id into did;
+ update public.monthly_automation_jobs set state='prepared',source_id=sid,quote_id=qid,draft_id=did,lease_token=null,lease_until=null,error_code=null,updated_at=now() where id=j.id;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(j.authorized_by,'monthly_automation_job',j.id,'INSERT',jsonb_build_object('execution','background_worker','authorizing_admin',j.authorized_by,'draft_id',did,'no_publication',true,'no_ledger_posting',true));
+ return jsonb_build_object('draftId',did,'quoteId',qid,'sourceId',sid);
+end $$;
+revoke all on function public.configure_monthly_automation(uuid,boolean,text),public.claim_monthly_automation(text),public.fail_monthly_automation(uuid,uuid,text),public.complete_monthly_automation(uuid,uuid,jsonb,jsonb) from public,anon,authenticated,service_role;
+grant execute on function public.configure_monthly_automation(uuid,boolean,text) to authenticated;
+grant execute on function public.claim_monthly_automation(text),public.fail_monthly_automation(uuid,uuid,text),public.complete_monthly_automation(uuid,uuid,jsonb,jsonb) to service_role;
+notify pgrst,'reload schema';
+-- END 056_monthly_automation_jobs.sql
+
+-- START 057_monthly_automation_first_month.sql
+-- Preview: a lower bound on automatic consumption months; no backfill or automatic opt-in.
+
+alter table public.monthly_automation_settings add column first_month date
+ check(first_month is null or (isfinite(first_month) and extract(day from first_month)=1));
+-- NULL retains the historical behavior of existing settings. New settings require a first month.
+create function public.configure_monthly_automation(p_binding uuid,p_enabled boolean,p_agreement text,p_first_month date) returns integer
+language plpgsql security definer set search_path='' as $$
+declare v integer;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ if p_agreement is null or char_length(btrim(p_agreement)) not between 3 and 1000 or p_enabled is null then raise exception 'Agreement required' using errcode='22023';end if;
+ if p_first_month is not null and (not isfinite(p_first_month) or extract(day from p_first_month)<>1) then raise exception 'Invalid first month' using errcode='22023';end if;
+ perform 1 from public.ads_reporting_bindings where id=p_binding and active for update;
+ if not found then raise exception 'Active binding required' using errcode='22023';end if;
+ if p_first_month is null and not exists(select 1 from public.monthly_automation_settings where binding_id=p_binding and first_month is null) then raise exception 'First month required' using errcode='22023';end if;
+ insert into public.monthly_automation_settings(binding_id,enabled,agreement,authorized_by,first_month) values(p_binding,p_enabled,btrim(p_agreement),auth.uid(),p_first_month)
+ on conflict(binding_id) do update set enabled=excluded.enabled,agreement=excluded.agreement,first_month=excluded.first_month,authorized_by=excluded.authorized_by,revision=public.monthly_automation_settings.revision+1,updated_at=now() returning revision into v;
+ update public.monthly_automation_jobs set state='cancelled',lease_token=null,lease_until=null,updated_at=now() where binding_id=p_binding and state in ('pending','running','retry','failed');
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_automation_setting',p_binding,'UPDATE',jsonb_build_object('enabled',p_enabled,'revision',v,'first_month',p_first_month,'no_publication',true));
+ return v;
+end $$;
+create or replace function public.configure_monthly_automation(p_binding uuid,p_enabled boolean,p_agreement text) returns integer
+language plpgsql security definer set search_path='' as $$
+declare first_date date;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ perform 1 from public.ads_reporting_bindings where id=p_binding for update;
+ select first_month into first_date from public.monthly_automation_settings where binding_id=p_binding;
+ return public.configure_monthly_automation(p_binding,p_enabled,p_agreement,first_date);
+end $$;
+create or replace function public.claim_monthly_automation(p_account text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;bound public.ads_reporting_bindings%rowtype;token uuid:=gen_random_uuid();r jsonb;
+begin
+ -- Grants, rather than forged staff JWTs, authorize the worker.
+ insert into public.monthly_automation_jobs(binding_id,month,settings_revision,agreement,authorized_by)
+ select b.id,date_trunc('month',now() at time zone s.timezone)::date-interval '1 month',c.revision,c.agreement,c.authorized_by
+ from public.monthly_automation_settings c join public.ads_reporting_bindings b on b.id=c.binding_id
+ join public.staff_members a on a.user_id=c.authorized_by and a.active and a.role='admin'
+ join lateral(select timezone from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc limit 1)s on true
+ where c.enabled and b.active and b.account_id=p_account and (c.first_month is null or (date_trunc('month',now() at time zone s.timezone)::date-interval '1 month')::date>=c.first_month) on conflict(binding_id,month) do update set state='pending',settings_revision=excluded.settings_revision,agreement=excluded.agreement,authorized_by=excluded.authorized_by,attempts=0,available_at=now(),error_code=null where public.monthly_automation_jobs.state='cancelled';
+ update public.monthly_automation_jobs set state='failed',error_code='attempts_exhausted',lease_token=null,lease_until=null where state='running' and lease_until<now() and attempts>=5;
+ select q.* into j from public.monthly_automation_jobs q join public.monthly_automation_settings c on c.binding_id=q.binding_id and c.enabled and c.revision=q.settings_revision
+ join public.ads_reporting_bindings b on b.id=q.binding_id and b.active and b.account_id=p_account
+ join public.staff_members a on a.user_id=q.authorized_by and a.active and a.role='admin'
+ where (c.first_month is null or q.month>=c.first_month) and q.attempts<5 and q.available_at<=now() and (q.state in ('pending','retry') or (q.state='running' and q.lease_until<now()))
+ order by q.month,q.created_at for update of q skip locked limit 1;
+ if not found then return null;end if;
+ update public.monthly_automation_jobs set state='running',attempts=attempts+1,lease_token=token,lease_until=now()+interval '5 minutes',updated_at=now() where id=j.id;
+ select * into bound from public.ads_reporting_bindings where id=j.binding_id;
+ select jsonb_build_object('id',j.id,'bindingId',bound.id,'organizationId',bound.organization_id,'accountId',bound.account_id,'month',to_char(j.month,'YYYY-MM'),'agreement',j.agreement,'leaseToken',token,
+ 'systemRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id is null and effective_month<=j.month order by effective_month desc,revision desc limit 1)x),
+ 'customerRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id=bound.organization_id and effective_month<=j.month order by effective_month desc,revision desc limit 1)x)) into r;
+ return r;
+end $$;
+revoke all on function public.configure_monthly_automation(uuid,boolean,text,date) from public,anon,authenticated,service_role;
+grant execute on function public.configure_monthly_automation(uuid,boolean,text,date) to authenticated;
+notify pgrst,'reload schema';
+-- END 057_monthly_automation_first_month.sql
+
+-- START 058_account_billing_overview.sql
+-- Read-only cross-month account status. No activation, preparation, publication or money writes.
+
+create function public.get_account_billing_overview(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare b record;first_date date;enabled boolean;tz text;current_month date;last_month date;next_month date;draft_month date;target date;gap boolean;flow jsonb;j jsonb;result jsonb:='[]'::jsonb;
+begin
+ if not public.has_ops_capability('finance.read',p_org) then raise exception 'Forbidden' using errcode='42501';end if;
+ for b in select x.*,coalesce(a.label,x.account_id) label from public.ads_reporting_bindings x join public.ad_accounts a on a.id=x.ad_account_id where x.organization_id=p_org order by x.account_id loop
+  first_date:=null;enabled:=false;tz:=null;current_month:=null;last_month:=null;next_month:=null;draft_month:=null;target:=null;gap:=false;flow:=null;j:=null;
+  select c.first_month,c.enabled into first_date,enabled from public.monthly_automation_settings c where c.binding_id=b.id;
+  select timezone into tz from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc,id desc limit 1;
+  if tz is not null then current_month:=date_trunc('month',now() at time zone tz)::date;end if;
+  select max(month) into last_month from public.monthly_client_statements where binding_id=b.id;
+  -- The earliest missing month is either the first month or the successor of a published month.
+  -- This avoids both skipping gaps and expanding decades of monthly dates.
+  if first_date is not null and current_month is not null then
+   select min(c.period) into next_month from (
+    select first_date as period union select (s.month+interval '1 month')::date from public.monthly_client_statements s where s.binding_id=b.id and s.month>=first_date
+   ) c where c.period>=first_date and c.period<current_month and not exists(select 1 from public.monthly_client_statements s where s.binding_id=b.id and s.month=c.period);
+   gap:=coalesce(next_month is not null and last_month>next_month,false);
+  end if;
+  select min(d.month) into draft_month from public.monthly_settlement_drafts d where d.binding_id=b.id and not exists(select 1 from public.monthly_client_statements s where s.binding_id=b.id and s.month=d.month);
+  target:=coalesce(next_month,draft_month,case when first_date is not null and current_month is not null then greatest(first_date,current_month) end);
+  if target is not null then
+   select value into flow from jsonb_array_elements(public.get_month_close_overview(p_org,target)->'accounts') where value->>'binding_id'=b.id::text;
+  end if;
+  select jsonb_build_object('month',q.month,'state',q.state) into j from public.monthly_automation_jobs q where q.binding_id=b.id order by q.month desc limit 1;
+  result:=result||jsonb_build_array(jsonb_build_object('binding_id',b.id,'account_id',b.account_id,'account_label',b.label,'active',b.active,'first_month',first_date,'automatic',coalesce(enabled,false),'timezone',tz,'current_month',current_month,'last_published_month',last_month,'next_month',next_month,'gap',gap,'task_month',target,'flow',flow,'job',j));
+ end loop;
+ return jsonb_build_object('organization_id',p_org,'accounts',result);
+end $$;
+revoke all on function public.get_account_billing_overview(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.get_account_billing_overview(uuid) to authenticated;
+notify pgrst,'reload schema';
+-- END 058_account_billing_overview.sql
+
+-- START 059_automatic_statement_release.sql
+-- Preview-only explicit automatic publication authorization. No account is enabled by this migration.
+
+create table public.monthly_auto_release_policies(
+ binding_id uuid primary key references public.ads_reporting_bindings(id),enabled boolean not null default false,
+ revision integer not null default 1,settings_revision integer not null,first_month date not null,
+ canada_bps integer not null check(canada_bps between 0 and 10000),china_bps integer not null check(china_bps between 0 and 10000),transfer_bps integer not null check(transfer_bps between 0 and 10000),
+ max_minor bigint not null check(max_minor between 1 and 9999999999),max_growth_bps integer not null check(max_growth_bps between 0 and 100000),
+ agreement text not null check(char_length(btrim(agreement)) between 3 and 1000),authorized_by uuid not null references auth.users(id),authorized_at timestamptz not null default now()
+);
+create table public.monthly_auto_release_runs(
+ id uuid primary key default gen_random_uuid(),job_id uuid not null unique references public.monthly_automation_jobs(id),binding_id uuid not null references public.ads_reporting_bindings(id),draft_id uuid not null unique references public.monthly_settlement_drafts(id),
+ policy_revision integer not null,state text not null check(state in ('passed','blocked')),reason text,proof jsonb not null,created_at timestamptz not null default now()
+);
+alter table public.monthly_auto_release_policies enable row level security;
+alter table public.monthly_auto_release_runs enable row level security;
+revoke all on public.monthly_auto_release_policies,public.monthly_auto_release_runs from public,anon,authenticated,service_role;
+grant select on public.monthly_auto_release_policies to authenticated;
+create policy auto_policy_admin on public.monthly_auto_release_policies for select to authenticated using(public.has_staff_access(array['admin']::text[]));
+create trigger immutable_auto_release_run before update or delete on public.monthly_auto_release_runs for each row execute function public.lock_posted_money();
+alter table public.monthly_client_statements alter column published_by drop not null;
+alter table public.monthly_client_statements add column publication_mode text not null default 'manual' check(publication_mode in ('manual','automatic_rules')),
+ add column auto_release_id uuid unique references public.monthly_auto_release_runs(id),
+ add constraint statement_publisher_identity check((publication_mode='manual' and published_by is not null and auto_release_id is null) or (publication_mode='automatic_rules' and published_by is null and auto_release_id is not null));
+create function public.configure_monthly_auto_release(p_binding uuid,p_enabled boolean,p_canada integer,p_china integer,p_transfer integer,p_max bigint,p_growth integer,p_agreement text) returns integer
+language plpgsql security definer set search_path='' as $$
+declare c public.monthly_automation_settings%rowtype;v integer;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ perform 1 from public.ads_reporting_bindings where id=p_binding and active for update;
+ if not found then raise exception 'Active binding required' using errcode='22023';end if;
+ select * into c from public.monthly_automation_settings where binding_id=p_binding for share;
+ if c.first_month is null or (p_enabled and not c.enabled) then raise exception 'Configure automatic preparation and first month first' using errcode='22023';end if;
+ if p_enabled is null or p_agreement is null or char_length(btrim(p_agreement)) not between 3 and 1000 then raise exception 'Explicit authorization required' using errcode='22023';end if;
+ insert into public.monthly_auto_release_policies(binding_id,enabled,settings_revision,first_month,canada_bps,china_bps,transfer_bps,max_minor,max_growth_bps,agreement,authorized_by)
+ values(p_binding,p_enabled,c.revision,c.first_month,p_canada,p_china,p_transfer,p_max,p_growth,btrim(p_agreement),auth.uid())
+ on conflict(binding_id) do update set enabled=excluded.enabled,settings_revision=excluded.settings_revision,first_month=excluded.first_month,canada_bps=excluded.canada_bps,china_bps=excluded.china_bps,transfer_bps=excluded.transfer_bps,max_minor=excluded.max_minor,max_growth_bps=excluded.max_growth_bps,agreement=excluded.agreement,authorized_by=excluded.authorized_by,authorized_at=now(),revision=public.monthly_auto_release_policies.revision+1 returning revision into v;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_auto_release_policy',p_binding,'UPDATE',jsonb_build_object('enabled',p_enabled,'revision',v,'authorization','automatic_publication_and_prepaid_debit','max_minor',p_max::text,'max_growth_bps',p_growth,'canada_bps',p_canada,'china_bps',p_china,'transfer_bps',p_transfer,'settings_revision',c.revision,'agreement',btrim(p_agreement)));
+ return v;
+end $$;
+create function public.post_monthly_statement_internal(p_draft uuid,p_summary text,p_expected jsonb,p_release uuid) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare d public.monthly_settlement_drafts%rowtype;b public.ads_reporting_bindings%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;w public.client_wallets%rowtype;
+ prior public.monthly_client_statements%rowtype;result uuid;upstream bigint;service bigint;total bigint;balance numeric;public_usage jsonb;effective jsonb;
+begin
+ if p_release is null then
+  if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ elsif not exists(select 1 from public.monthly_auto_release_runs r join public.monthly_auto_release_policies p on p.binding_id=r.binding_id and p.revision=r.policy_revision and p.enabled where r.id=p_release and r.draft_id=p_draft and r.state='passed') then
+  raise exception 'System release proof required' using errcode='42501';
+ end if;
+ if p_summary is null or char_length(btrim(p_summary)) not between 3 and 2000 or p_expected is null then raise exception 'Publication input required' using errcode='22023'; end if;
+ select * into d from public.monthly_settlement_drafts where id=p_draft;
+ if not found then raise exception 'Draft unavailable' using errcode='22023'; end if;
+ -- All app money writers lock the wallet before recording entries.
+ select * into w from public.client_wallets where organization_id=d.organization_id and currency='CNY' for update;
+ if not found then raise exception 'CNY wallet required' using errcode='P0002'; end if;
+ select * into d from public.monthly_settlement_drafts where id=p_draft for update;
+ select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+ if q.private_snapshot is distinct from p_expected then raise exception 'Quote changed' using errcode='40001'; end if;
+ select * into prior from public.monthly_client_statements where draft_id=d.id;
+ if found then
+  if prior.summary_zh<>btrim(p_summary) then raise exception 'Published statement is immutable' using errcode='40001'; end if;
+  return prior.id;
+ end if;
+ if p_release is null and not exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id and decision='approved' and reviewed_by<>d.prepared_by) then raise exception 'Independent approval required' using errcode='23514'; end if;
+ if exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived) then raise exception 'Quote archived' using errcode='40001'; end if;
+ select * into b from public.ads_reporting_bindings where id=d.binding_id for share;
+ if not found or not b.active or b.organization_id<>d.organization_id then raise exception 'Source access paused or changed' using errcode='40001'; end if;
+ if exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+ or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Account month already published' using errcode='23505'; end if;
+ select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+ effective:=public.resolve_ads_month(s.id);
+ if coalesce((effective->>'ready')::boolean,false) is not true then raise exception 'Monthly coverage incomplete or not verified' using errcode='23514';end if;
+ s.check_status:='matched';s.daily_spend_micros:=(effective->>'amount_micros')::numeric;s.period_spend_micros:=s.daily_spend_micros;
+ s.report:=s.report||jsonb_build_object('daily',effective->'daily','missingDates','[]'::jsonb,'endBoundary','exclusive');
+
+ if d.coverage_check_id is distinct from (effective->>'coverage_check_id')::uuid then raise exception 'Coverage proof differs from preparation' using errcode='40001';end if;
+ if s.account_id<>b.account_id or s.currency<>'CAD' or s.since<>d.month or s.until<>(s.since+interval '1 month'-interval '1 day')::date
+ or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+ or s.report->'missingDates' is distinct from '[]'::jsonb or coalesce(s.report->>'endBoundary','') not in ('exclusive','last_day_label_verified')
+ or not exists(select 1 from public.ads_source_handoffs where snapshot_id=s.id and binding_id=b.id) then raise exception 'Source is not ready' using errcode='23514'; end if;
+ if q.organization_id<>d.organization_id or q.period<>d.month or q.private_snapshot->>'sourceCadMinor' is distinct from d.source_cad_minor::text
+ or round(s.period_spend_micros/10000,0)::bigint<>d.source_cad_minor then raise exception 'Settlement source mismatch' using errcode='23514'; end if;
+ if coalesce(q.private_snapshot->>'upstreamCnyMinor','') !~ '^[0-9]{1,10}$' or coalesce(q.private_snapshot->>'chinaFeeCnyMinor','') !~ '^[0-9]{1,10}$'
+ or coalesce(q.private_snapshot->>'customerCostMinor','') !~ '^[0-9]{1,10}$' or coalesce(q.private_snapshot->>'finalMinor','') !~ '^[0-9]{1,10}$' then raise exception 'Quote totals invalid' using errcode='22023'; end if;
+ upstream:=(q.private_snapshot->>'upstreamCnyMinor')::bigint;
+ service:=(q.private_snapshot->>'chinaFeeCnyMinor')::bigint+(q.private_snapshot->>'customerCostMinor')::bigint;
+ total:=(q.private_snapshot->>'finalMinor')::bigint;
+ if total<>d.total_cny_minor or total<>upstream+service or total>9999999999 or service>9999999999 then raise exception 'Settlement totals invalid' using errcode='23514'; end if;
+ select coalesce(sum(amount_minor),0) into balance from public.wallet_entries where wallet_id=w.id;
+ if balance<total then raise exception 'Insufficient posted balance' using errcode='P0003'; end if;
+ if exists(select 1 from jsonb_array_elements(s.report->'daily') v where coalesce(v->>'impressions','') !~ '^[0-9]{1,16}$' or coalesce(v->>'clicks','') !~ '^[0-9]{1,16}$') then raise exception 'Usage metrics invalid' using errcode='23514'; end if;
+ -- Only public service-usage metrics are copied, never CAD cost, FX or upstream margins.
+ select jsonb_build_object('account_name',s.account_name,'since',s.since,'until',s.until,'timezone',s.timezone,'coverage_kind',effective->>'coverage_kind',
+ 'impressions',sum((v->>'impressions')::numeric)::text,'clicks',sum((v->>'clicks')::numeric)::text,
+ 'daily',jsonb_agg(jsonb_build_object('date',v->>'date','impressions',v->>'impressions','clicks',v->>'clicks','origin',v->>'origin') order by v->>'date')) into public_usage
+ from jsonb_array_elements(s.report->'daily') v;
+ insert into public.monthly_client_statements(draft_id,organization_id,binding_id,wallet_id,month,upstream_cny_minor,service_cny_minor,total_cny_minor,summary_zh,usage,published_by,publication_mode,auto_release_id)
+ values(d.id,d.organization_id,b.id,w.id,d.month,upstream,service,total,btrim(p_summary),public_usage,case when p_release is null then auth.uid() end,case when p_release is null then 'manual' else 'automatic_rules' end,p_release) returning id into result;
+ if upstream>0 then insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference)
+ values(w.id,w.organization_id,'CNY','ad_spend',-upstream,'月度广告及执行服务 / Monthly advertising and execution','monthly-statement:'||result::text); end if;
+ if service>0 then insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference)
+ values(w.id,w.organization_id,'CNY','service_fee',-service,'约定运营服务及其他费用 / Agreed operating and other fees','monthly-statement:'||result::text); end if;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(case when p_release is null then auth.uid() end,'monthly_client_statement',result,'INSERT',jsonb_build_object('draft_id',d.id,'total_cny_minor',total::text,'atomic_ledger_posting',true,'execution',case when p_release is null then 'manual' else 'automatic_rules' end,'release_id',p_release));
+ return result;
+end $$;
+create or replace function public.publish_monthly_statement(p_draft uuid,p_summary text,p_expected jsonb) returns uuid
+language plpgsql security definer set search_path='' as $$
+begin
+ return public.post_monthly_statement_internal(p_draft,p_summary,p_expected,null);
+end $$;
+-- Serialize new billing disputes with wallet publication; later disputes remain normal post-publication cases.
+create function public.lock_billing_dispute_wallet() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if NEW.category='billing' or NEW.statement_id is not null then perform 1 from public.client_wallets where organization_id=NEW.organization_id and currency='CNY' for update;end if;
+ return NEW;
+end $$;
+create trigger billing_dispute_wallet_lock before insert or update on public.service_requests for each row execute function public.lock_billing_dispute_wallet();
+-- Source arrivals and review decisions serialize against the account/draft being released.
+alter table public.ads_reporting_snapshots alter column created_at set default clock_timestamp();
+create function public.lock_auto_release_source() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ perform 1 from public.ads_reporting_bindings where account_id=NEW.account_id for update;
+ NEW.created_at:=clock_timestamp();
+ return NEW;
+end $$;
+create trigger auto_release_source_lock before insert on public.ads_reporting_snapshots for each row execute function public.lock_auto_release_source();
+create function public.reject_review_after_publication() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ perform 1 from public.monthly_settlement_drafts where id=NEW.draft_id for update;
+ if exists(select 1 from public.monthly_client_statements where draft_id=NEW.draft_id) then raise exception 'Published statement cannot receive a new review' using errcode='40001';end if;
+ return NEW;
+end $$;
+create trigger review_publication_guard before insert on public.monthly_settlement_reviews for each row execute function public.reject_review_after_publication();
+create index auto_release_pending_jobs on public.monthly_automation_jobs(binding_id,month) where state='prepared';
+create index auto_release_recent_runs on public.monthly_auto_release_runs(binding_id,created_at desc);
+create index auto_release_month_sources on public.ads_reporting_snapshots(account_id,since,until,created_at desc);
+create function public.release_automatic_month(p_account text,p_test_org uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare b public.ads_reporting_bindings%rowtype;p public.monthly_auto_release_policies%rowtype;c public.monthly_automation_settings%rowtype;
+ j public.monthly_automation_jobs%rowtype;d public.monthly_settlement_drafts%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;
+ w public.client_wallets%rowtype;r uuid;statement uuid;reason text:='storage_error';proof jsonb:='[]'::jsonb;expected jsonb;ref jsonb;effective jsonb;
+ cad bigint;ca bigint;upcad bigint;adcny bigint;upcny bigint;cn bigint;cost bigint;total bigint;previous bigint;available numeric;rate numeric;end_date date;key text;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account;
+ if b.id is null then return jsonb_build_object('state','idle');end if;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id;
+ if p.binding_id is null or not p.enabled then return jsonb_build_object('state','disabled');end if;
+ select * into j from public.monthly_automation_jobs x where x.binding_id=b.id and x.state='prepared' and not exists(select 1 from public.monthly_auto_release_runs v where v.job_id=x.id) order by x.month,x.created_at limit 1;
+ if j.id is null then return jsonb_build_object('state','idle');end if;
+ -- Wallet first, then binding/settings/policy: manual publication and refunds use the same money lock.
+ select * into w from public.client_wallets where organization_id=b.organization_id and currency='CNY' for update;
+ perform 1 from public.ads_reporting_bindings where id=b.id for share;
+ select * into b from public.ads_reporting_bindings where id=b.id;
+ select * into c from public.monthly_automation_settings where binding_id=b.id for share;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id for share;
+ select * into j from public.monthly_automation_jobs where id=j.id for update;
+ if exists(select 1 from public.monthly_auto_release_runs where job_id=j.id) then return jsonb_build_object('state','idle');end if;
+ begin
+  reason:='authorization_changed';
+  if b.id is null or c.binding_id is null or p.binding_id is null or not b.active or not c.enabled or not p.enabled or c.first_month is distinct from p.first_month or c.revision<>p.settings_revision or j.settings_revision<>c.revision or j.state<>'prepared'
+   or j.created_at<p.authorized_at or j.month<p.first_month
+   or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin')
+   or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Release blocked';end if;
+  reason:='test_scope';
+  if p_test_org is not null and (b.organization_id<>p_test_org or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）')) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('authorization');
+  select * into d from public.monthly_settlement_drafts where id=j.draft_id for update;
+  select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+  select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+  reason:='scope_or_source';end_date:=(j.month+interval '1 month'-interval '1 day')::date;
+  if d.id is null or d.binding_id<>b.id or d.organization_id<>b.organization_id or d.month<>j.month or d.quote_id<>j.quote_id or d.snapshot_id<>j.source_id
+   or q.organization_id<>b.organization_id or q.period<>j.month or q.id is null or s.id is null or s.timezone is null or s.account_id<>p_account or s.currency<>'CAD' or s.since<>j.month or s.until<>end_date
+   or end_date>=(now() at time zone s.timezone)::date
+   or q.private_snapshot#>>'{automation,sourceId}' is distinct from s.id::text or q.private_snapshot#>>'{automation,bindingId}' is distinct from b.id::text
+   or q.private_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Release blocked';end if;
+  effective:=public.resolve_ads_month(s.id);
+  if effective->>'ready' is distinct from 'true' or coalesce(effective->>'coverage_kind','') not in ('complete_rows','aggregate_verified')
+   or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+   or exists(select 1 from public.ads_reporting_snapshots newer where newer.account_id=p_account and newer.since=j.month and newer.until=end_date and newer.id<>s.id and newer.created_at>=s.created_at) then raise exception 'Release blocked';end if;
+  reason:='reference_invalid';ref:=q.private_snapshot->'referenceProof';
+  if coalesce(ref->>'date','') !~ '^\d{4}-\d{2}-\d{2}$' or nullif(ref->>'fetchedAt','') is null or ref->>'source' is distinct from 'Bank of Canada' or ref->>'series' is distinct from 'FXCNYCAD' or ref->>'policy' is distinct from 'month_end_last_published'
+   or ref->>'billingMonth' is distinct from to_char(j.month,'YYYY-MM') or ref->>'rate' is distinct from q.private_snapshot->>'rate'
+   or ref->>'date' is distinct from q.private_snapshot->>'referenceDate' or ref->>'sourceUrl' is distinct from ('https://www.bankofcanada.ca/valet/observations/FXCNYCAD/json?start_date='||j.month::text||'&end_date='||end_date::text)
+   or ((ref->>'fetchedAt')::timestamptz at time zone 'America/Toronto')::date<=end_date or (ref->>'date')::date<j.month or (ref->>'date')::date>end_date or end_date-(ref->>'date')::date>7
+   or coalesce(ref->>'rate','') !~ '^[0-9]{1,4}\.[0-9]{8}$' or (ref->>'rate')::numeric<=0
+   or coalesce(ref->>'originalCnyCad','') !~ '^[0-9]{1,4}(\.[0-9]{1,12})?$' or (ref->>'originalCnyCad')::numeric<=0
+   or round(1/(ref->>'originalCnyCad')::numeric,8)<>(ref->>'rate')::numeric or (ref->>'fetchedAt')::timestamptz>now()+interval '5 minutes' then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('source_and_reference');
+  reason:='rules_or_calculation';rate:=(ref->>'rate')::numeric;cad:=round(s.period_spend_micros/10000,0)::bigint;
+  if q.private_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or q.private_snapshot->>'rateMode' is distinct from 'automatic'
+   or q.private_snapshot->'canadaRule' is distinct from jsonb_build_object('mode','percentage','basis','platform_ad_spend','basisPoints',p.canada_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'chinaRule' is distinct from jsonb_build_object('mode','percentage','basis','upstream_total','basisPoints',p.china_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'transferRule' is distinct from jsonb_build_object('mode','markup','basisPoints',p.transfer_bps,'fixedMinor','0','bearer','customer','includedInRate',false) then raise exception 'Release blocked';end if;
+  ca:=round(cad::numeric*p.canada_bps/10000,0)::bigint;upcad:=cad+ca;adcny:=round(cad*rate,0)::bigint;upcny:=round(upcad*rate,0)::bigint;
+  cn:=round(upcny::numeric*p.china_bps/10000,0)::bigint;cost:=round(upcny::numeric*p.transfer_bps/10000,0)::bigint;total:=upcny+cn+cost;
+  expected:=jsonb_build_object('sourceCadMinor',cad::text,'canadaFeeCadMinor',ca::text,'upstreamCadMinor',upcad::text,'adCnyMinor',adcny::text,'canadaFeeCnyMinor',(upcny-adcny)::text,'upstreamCnyMinor',upcny::text,'chinaFeeCnyMinor',cn::text,'totalCnyMinor',(upcny+cn)::text,'costMinor',cost::text,'customerCostMinor',cost::text,'agencyCostMinor','0','finalMinor',total::text);
+  for key in select jsonb_object_keys(expected) loop if q.private_snapshot->key is distinct from expected->key then raise exception 'Release blocked';end if;end loop;
+  if d.source_cad_minor<>cad or d.total_cny_minor<>total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('approved_rules_and_recalculation');
+  reason:='conflict_or_dispute';
+  if exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id)
+   or exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived)
+   or exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=d.month and id<>d.id)
+   or exists(select 1 from public.service_requests where organization_id=b.organization_id and (category='billing' or statement_id is not null) and status<>'resolved')
+   or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+   or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Release blocked';end if;
+  reason:='earlier_month_unsettled';
+  if exists(select 1 from (select p.first_month as period union select (x.month+interval '1 month')::date from public.monthly_client_statements x where x.binding_id=b.id and x.month>=p.first_month) candidate where candidate.period<j.month and not exists(select 1 from public.monthly_client_statements x where x.binding_id=b.id and x.month=candidate.period)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('no_conflict_dispute_or_gap');
+  reason:='amount_limit';
+  if total>p.max_minor then raise exception 'Release blocked';end if;
+  select total_cny_minor into previous from public.monthly_client_statements where binding_id=b.id and month<j.month order by month desc limit 1;
+  if previous is not null and ((previous=0 and total>0) or (previous>0 and abs(total-previous)::numeric*10000>previous::numeric*p.max_growth_bps)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('amount_limits');
+  reason:='insufficient_available_balance';
+  if w.id is null then raise exception 'Release blocked';end if;
+  available:=public.refund_available(w.id);
+  if available<total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('available_prepaid_balance');
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,proof)
+  values(j.id,b.id,d.id,p.revision,'passed',jsonb_build_object('version','automatic-release-v1','checks',proof,'source_id',s.id,'source_sha256',s.report->>'rawSha256','quote_id',q.id,'policy',to_jsonb(p),'calculated',expected,'reference',ref)) returning id into r;
+  reason:='publication_conflict';
+  statement:=public.post_monthly_statement_internal(d.id,
+   (case when p_test_org is not null then '[ACCEPTANCE-TEST-NOT-PAYABLE] ' else '' end)||to_char(j.month,'YYYY-MM')||' 广告投放及执行服务、综合服务费。',q.private_snapshot,r);
+  set constraints public.complete_monthly_statement_posting immediate;
+  return jsonb_build_object('state','published','jobId',j.id,'draftId',d.id,'statementId',statement);
+ exception when others then
+  -- This subtransaction rolls back any partial statement, debit and passed proof before recording the exception.
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,reason,proof)
+  values(j.id,b.id,j.draft_id,p.revision,'blocked',reason,jsonb_build_object('version','automatic-release-v1','completed_checks',proof,'no_publication',true,'no_debit',true)) on conflict(job_id) do nothing;
+  insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'monthly_auto_release_run',j.id,'INSERT',jsonb_build_object('execution','automatic_rules','outcome','manual_required','reason',reason));
+  return jsonb_build_object('state','manual_required','jobId',j.id,'draftId',j.draft_id,'reason',reason);
+ end;
+end $$;
+create function public.get_auto_release_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('policy',(select jsonb_build_object('enabled',enabled,'revision',revision,'max_minor',max_minor::text,'max_growth_bps',max_growth_bps,'canada_bps',canada_bps,'china_bps',china_bps,'transfer_bps',transfer_bps) from public.monthly_auto_release_policies where binding_id=p_binding),'runs',(select coalesce(jsonb_agg(t),'[]'::jsonb) from (select r.state,r.reason,r.draft_id,j.month from public.monthly_auto_release_runs r join public.monthly_automation_jobs j on j.id=r.job_id where r.binding_id=p_binding order by r.created_at desc limit 3)t));
+end $$;
+create or replace function public.list_monthly_statement_receipts(p_org uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not public.has_ops_capability('finance.read',p_org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('id',id,'draft_id',draft_id,'month',month,'total_cny_minor',total_cny_minor::text,'published_at',published_at,'publication_mode',publication_mode,'auto_release_id',auto_release_id) order by published_at desc)
+ from (select * from public.monthly_client_statements where organization_id=p_org order by published_at desc limit 50)s),'[]'::jsonb);
+end $$;
+create or replace function public.list_monthly_statement_receipts(p_org uuid,p_month date) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if p_month is null or extract(day from p_month)<>1 then raise exception 'First day required' using errcode='22023';end if;
+ if not public.has_ops_capability('finance.read',p_org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('id',id,'draft_id',draft_id,'month',month,'total_cny_minor',total_cny_minor::text,'published_at',published_at,'publication_mode',publication_mode,'auto_release_id',auto_release_id) order by published_at desc) from (select * from public.monthly_client_statements where organization_id=p_org and month=p_month order by published_at desc limit 50)s),'[]'::jsonb);
+end $$;
+revoke all on function public.post_monthly_statement_internal(uuid,text,jsonb,uuid),public.lock_billing_dispute_wallet(),public.lock_auto_release_source(),public.reject_review_after_publication(),public.configure_monthly_auto_release(uuid,boolean,integer,integer,integer,bigint,integer,text),public.release_automatic_month(text,uuid),public.get_auto_release_state(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.configure_monthly_auto_release(uuid,boolean,integer,integer,integer,bigint,integer,text),public.get_auto_release_state(uuid) to authenticated;
+grant execute on function public.release_automatic_month(text,uuid) to service_role;
+notify pgrst,'reload schema';
+-- END 059_automatic_statement_release.sql
+
+-- START 060_automatic_release_pricing_defaults.sql
+-- Preview upgrade: one authoritative fee source and optional anomaly limits.
+
+alter table public.monthly_auto_release_policies alter column max_minor drop not null,
+ alter column max_growth_bps drop not null,add column rate_month date;
+
+create function public.auto_release_effective_rates(p_org uuid,p_month date) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare s public.monthly_pricing_rates%rowtype;c public.monthly_pricing_rates%rowtype;v jsonb;
+begin
+ if p_month is null or extract(day from p_month)<>1 then raise exception 'Month required' using errcode='22023';end if;
+ select * into s from public.monthly_pricing_rates where organization_id is null and effective_month<=p_month order by effective_month desc,revision desc limit 1;
+ select * into c from public.monthly_pricing_rates where organization_id=p_org and effective_month<=p_month order by effective_month desc,revision desc limit 1;
+ v:=jsonb_build_object('month',p_month,'canada_bps',coalesce(c.canada_bps,s.canada_bps,1500),'china_bps',coalesce(c.china_bps,s.china_bps,2000),'transfer_bps',coalesce(c.transfer_bps,s.transfer_bps,500),
+ 'sources',jsonb_build_object('canada',case when c.canada_bps is not null then 'customer' when s.canada_bps is not null then 'system' else 'default' end,'china',case when c.china_bps is not null then 'customer' when s.china_bps is not null then 'system' else 'default' end,'transfer',case when c.transfer_bps is not null then 'customer' when s.transfer_bps is not null then 'system' else 'default' end),
+ 'system_revision',s.revision,'customer_revision',c.revision);
+ return v||jsonb_build_object('token',encode(sha256(convert_to(v::text,'UTF8')),'hex'));
+end $$;
+create function public.get_monthly_auto_release_rates(p_binding uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare org uuid;first date;tz text;m date;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ select b.organization_id,c.first_month into org,first from public.ads_reporting_bindings b join public.monthly_automation_settings c on c.binding_id=b.id where b.id=p_binding and b.active;
+ if org is null or first is null then raise exception 'Configure first month first' using errcode='22023';end if;
+ select s.timezone into tz from public.ads_reporting_snapshots s join public.ads_reporting_bindings b on b.account_id=s.account_id where b.id=p_binding order by s.created_at desc limit 1;
+ if tz is null then raise exception 'Account timezone required' using errcode='22023';end if;
+ m:=greatest(first,date_trunc('month',now() at time zone tz)::date);
+ return public.auto_release_effective_rates(org,m);
+end $$;
+create function public.configure_monthly_auto_release(p_binding uuid,p_enabled boolean,p_max bigint,p_growth integer,p_agreement text,p_rates_token text) returns integer
+language plpgsql security definer set search_path='' as $$
+declare c public.monthly_automation_settings%rowtype;r jsonb;v integer;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ perform 1 from public.ads_reporting_bindings where id=p_binding and active for update;
+ if not found then raise exception 'Active binding required' using errcode='22023';end if;
+ select * into c from public.monthly_automation_settings where binding_id=p_binding for share;
+ if c.first_month is null or (p_enabled and not c.enabled) then raise exception 'Configure automatic preparation first' using errcode='22023';end if;
+ if p_enabled is null or p_agreement is null or char_length(btrim(p_agreement)) not between 3 and 1000 then raise exception 'Explicit authorization required' using errcode='22023';end if;
+ lock table public.monthly_pricing_rates in share mode;
+ r:=public.get_monthly_auto_release_rates(p_binding);
+ if p_rates_token is distinct from r->>'token' then raise exception 'Displayed rates changed; refresh before authorizing' using errcode='40001';end if;
+ insert into public.monthly_auto_release_policies(binding_id,enabled,settings_revision,first_month,canada_bps,china_bps,transfer_bps,max_minor,max_growth_bps,agreement,authorized_by,rate_month)
+ values(p_binding,p_enabled,c.revision,c.first_month,(r->>'canada_bps')::integer,(r->>'china_bps')::integer,(r->>'transfer_bps')::integer,p_max,p_growth,btrim(p_agreement),auth.uid(),(r->>'month')::date)
+ on conflict(binding_id) do update set enabled=excluded.enabled,settings_revision=excluded.settings_revision,first_month=excluded.first_month,canada_bps=excluded.canada_bps,china_bps=excluded.china_bps,transfer_bps=excluded.transfer_bps,max_minor=excluded.max_minor,max_growth_bps=excluded.max_growth_bps,agreement=excluded.agreement,authorized_by=excluded.authorized_by,authorized_at=now(),rate_month=excluded.rate_month,revision=public.monthly_auto_release_policies.revision+1 returning revision into v;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_auto_release_policy',p_binding,'UPDATE',jsonb_build_object('enabled',p_enabled,'revision',v,'authorization','automatic_publication_and_prepaid_debit','max_minor',p_max::text,'max_growth_bps',p_growth,'effective_rates',r,'agreement',btrim(p_agreement)));
+ return v;
+end $$;
+-- Compatibility for older deployed clients: supplied fees can never override authoritative rates.
+create or replace function public.configure_monthly_auto_release(p_binding uuid,p_enabled boolean,p_canada integer,p_china integer,p_transfer integer,p_max bigint,p_growth integer,p_agreement text) returns integer
+language plpgsql security definer set search_path='' as $$
+declare r jsonb;
+begin
+ r:=public.get_monthly_auto_release_rates(p_binding);
+ if p_canada is distinct from (r->>'canada_bps')::integer or p_china is distinct from (r->>'china_bps')::integer or p_transfer is distinct from (r->>'transfer_bps')::integer then raise exception 'Fees must match authoritative pricing settings' using errcode='22023';end if;
+ return public.configure_monthly_auto_release(p_binding,p_enabled,p_max,p_growth,p_agreement,r->>'token');
+end $$;
+create or replace function public.release_automatic_month(p_account text,p_test_org uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare b public.ads_reporting_bindings%rowtype;p public.monthly_auto_release_policies%rowtype;c public.monthly_automation_settings%rowtype;
+ j public.monthly_automation_jobs%rowtype;d public.monthly_settlement_drafts%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;
+ w public.client_wallets%rowtype;r uuid;statement uuid;reason text:='storage_error';proof jsonb:='[]'::jsonb;expected jsonb;ref jsonb;effective jsonb;
+ cad bigint;ca bigint;upcad bigint;adcny bigint;upcny bigint;cn bigint;cost bigint;total bigint;previous bigint;available numeric;rate numeric;end_date date;key text;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account;
+ if b.id is null then return jsonb_build_object('state','idle');end if;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id;
+ if p.binding_id is null or not p.enabled then return jsonb_build_object('state','disabled');end if;
+ select * into j from public.monthly_automation_jobs x where x.binding_id=b.id and x.state='prepared' and not exists(select 1 from public.monthly_auto_release_runs v where v.job_id=x.id) order by x.month,x.created_at limit 1;
+ if j.id is null then return jsonb_build_object('state','idle');end if;
+ -- Wallet first, then binding/settings/policy: manual publication and refunds use the same money lock.
+ select * into w from public.client_wallets where organization_id=b.organization_id and currency='CNY' for update;
+ perform 1 from public.ads_reporting_bindings where id=b.id for share;
+ select * into b from public.ads_reporting_bindings where id=b.id;
+ select * into c from public.monthly_automation_settings where binding_id=b.id for share;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id for share;
+ select * into j from public.monthly_automation_jobs where id=j.id for update;
+ if exists(select 1 from public.monthly_auto_release_runs where job_id=j.id) then return jsonb_build_object('state','idle');end if;
+ begin
+  reason:='authorization_changed';
+  if b.id is null or c.binding_id is null or p.binding_id is null or not b.active or not c.enabled or not p.enabled or c.first_month is distinct from p.first_month or c.revision<>p.settings_revision or j.settings_revision<>c.revision or j.state<>'prepared'
+   or j.created_at<p.authorized_at or j.month<p.first_month
+   or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin')
+   or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Release blocked';end if;
+  reason:='test_scope';
+  if p_test_org is not null and (b.organization_id<>p_test_org or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）')) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('authorization');
+  select * into d from public.monthly_settlement_drafts where id=j.draft_id for update;
+  select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+  select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+  reason:='scope_or_source';end_date:=(j.month+interval '1 month'-interval '1 day')::date;
+  if d.id is null or d.binding_id<>b.id or d.organization_id<>b.organization_id or d.month<>j.month or d.quote_id<>j.quote_id or d.snapshot_id<>j.source_id
+   or q.organization_id<>b.organization_id or q.period<>j.month or q.id is null or s.id is null or s.timezone is null or s.account_id<>p_account or s.currency<>'CAD' or s.since<>j.month or s.until<>end_date
+   or end_date>=(now() at time zone s.timezone)::date
+   or q.private_snapshot#>>'{automation,sourceId}' is distinct from s.id::text or q.private_snapshot#>>'{automation,bindingId}' is distinct from b.id::text
+   or q.private_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Release blocked';end if;
+  effective:=public.resolve_ads_month(s.id);
+  if effective->>'ready' is distinct from 'true' or coalesce(effective->>'coverage_kind','') not in ('complete_rows','aggregate_verified')
+   or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+   or exists(select 1 from public.ads_reporting_snapshots newer where newer.account_id=p_account and newer.since=j.month and newer.until=end_date and newer.id<>s.id and newer.created_at>=s.created_at) then raise exception 'Release blocked';end if;
+  reason:='reference_invalid';ref:=q.private_snapshot->'referenceProof';
+  if coalesce(ref->>'date','') !~ '^\d{4}-\d{2}-\d{2}$' or nullif(ref->>'fetchedAt','') is null or ref->>'source' is distinct from 'Bank of Canada' or ref->>'series' is distinct from 'FXCNYCAD' or ref->>'policy' is distinct from 'month_end_last_published'
+   or ref->>'billingMonth' is distinct from to_char(j.month,'YYYY-MM') or ref->>'rate' is distinct from q.private_snapshot->>'rate'
+   or ref->>'date' is distinct from q.private_snapshot->>'referenceDate' or ref->>'sourceUrl' is distinct from ('https://www.bankofcanada.ca/valet/observations/FXCNYCAD/json?start_date='||j.month::text||'&end_date='||end_date::text)
+   or ((ref->>'fetchedAt')::timestamptz at time zone 'America/Toronto')::date<=end_date or (ref->>'date')::date<j.month or (ref->>'date')::date>end_date or end_date-(ref->>'date')::date>7
+   or coalesce(ref->>'rate','') !~ '^[0-9]{1,4}\.[0-9]{8}$' or (ref->>'rate')::numeric<=0
+   or coalesce(ref->>'originalCnyCad','') !~ '^[0-9]{1,4}(\.[0-9]{1,12})?$' or (ref->>'originalCnyCad')::numeric<=0
+   or round(1/(ref->>'originalCnyCad')::numeric,8)<>(ref->>'rate')::numeric or (ref->>'fetchedAt')::timestamptz>now()+interval '5 minutes' then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('source_and_reference');
+  reason:='rates_changed';
+  lock table public.monthly_pricing_rates in share mode;
+  expected:=public.auto_release_effective_rates(b.organization_id,j.month);
+  if (expected->>'canada_bps')::integer is distinct from p.canada_bps or (expected->>'china_bps')::integer is distinct from p.china_bps or (expected->>'transfer_bps')::integer is distinct from p.transfer_bps then raise exception 'Release blocked';end if;
+  reason:='rules_or_calculation';rate:=(ref->>'rate')::numeric;cad:=round(s.period_spend_micros/10000,0)::bigint;
+  if q.private_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or q.private_snapshot->>'rateMode' is distinct from 'automatic'
+   or q.private_snapshot->'canadaRule' is distinct from jsonb_build_object('mode','percentage','basis','platform_ad_spend','basisPoints',p.canada_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'chinaRule' is distinct from jsonb_build_object('mode','percentage','basis','upstream_total','basisPoints',p.china_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'transferRule' is distinct from jsonb_build_object('mode','markup','basisPoints',p.transfer_bps,'fixedMinor','0','bearer','customer','includedInRate',false) then raise exception 'Release blocked';end if;
+  ca:=round(cad::numeric*p.canada_bps/10000,0)::bigint;upcad:=cad+ca;adcny:=round(cad*rate,0)::bigint;upcny:=round(upcad*rate,0)::bigint;
+  cn:=round(upcny::numeric*p.china_bps/10000,0)::bigint;cost:=round(upcny::numeric*p.transfer_bps/10000,0)::bigint;total:=upcny+cn+cost;
+  expected:=jsonb_build_object('sourceCadMinor',cad::text,'canadaFeeCadMinor',ca::text,'upstreamCadMinor',upcad::text,'adCnyMinor',adcny::text,'canadaFeeCnyMinor',(upcny-adcny)::text,'upstreamCnyMinor',upcny::text,'chinaFeeCnyMinor',cn::text,'totalCnyMinor',(upcny+cn)::text,'costMinor',cost::text,'customerCostMinor',cost::text,'agencyCostMinor','0','finalMinor',total::text);
+  for key in select jsonb_object_keys(expected) loop if q.private_snapshot->key is distinct from expected->key then raise exception 'Release blocked';end if;end loop;
+  if d.source_cad_minor<>cad or d.total_cny_minor<>total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('approved_rules_and_recalculation');
+  reason:='conflict_or_dispute';
+  if exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id)
+   or exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived)
+   or exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=d.month and id<>d.id)
+   or exists(select 1 from public.service_requests where organization_id=b.organization_id and (category='billing' or statement_id is not null) and status<>'resolved')
+   or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+   or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Release blocked';end if;
+  reason:='earlier_month_unsettled';
+  if exists(select 1 from (select p.first_month as period union select (x.month+interval '1 month')::date from public.monthly_client_statements x where x.binding_id=b.id and x.month>=p.first_month) candidate where candidate.period<j.month and not exists(select 1 from public.monthly_client_statements x where x.binding_id=b.id and x.month=candidate.period)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('no_conflict_dispute_or_gap');
+  reason:='amount_limit';
+  if p.max_minor is not null and total>p.max_minor then raise exception 'Release blocked';end if;
+  select total_cny_minor into previous from public.monthly_client_statements where binding_id=b.id and month<j.month order by month desc limit 1;
+  if p.max_growth_bps is not null and previous is not null and ((previous=0 and total>0) or (previous>0 and abs(total-previous)::numeric*10000>previous::numeric*p.max_growth_bps)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('amount_limits');
+  reason:='insufficient_available_balance';
+  if w.id is null then raise exception 'Release blocked';end if;
+  available:=public.refund_available(w.id);
+  if available<total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('available_prepaid_balance');
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,proof)
+  values(j.id,b.id,d.id,p.revision,'passed',jsonb_build_object('version','automatic-release-v1','checks',proof,'source_id',s.id,'source_sha256',s.report->>'rawSha256','quote_id',q.id,'policy',to_jsonb(p),'calculated',expected,'reference',ref)) returning id into r;
+  reason:='publication_conflict';
+  statement:=public.post_monthly_statement_internal(d.id,
+   (case when p_test_org is not null then '[ACCEPTANCE-TEST-NOT-PAYABLE] ' else '' end)||to_char(j.month,'YYYY-MM')||' 广告投放及执行服务、综合服务费。',q.private_snapshot,r);
+  set constraints public.complete_monthly_statement_posting immediate;
+  return jsonb_build_object('state','published','jobId',j.id,'draftId',d.id,'statementId',statement);
+ exception when others then
+  -- This subtransaction rolls back any partial statement, debit and passed proof before recording the exception.
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,reason,proof)
+  values(j.id,b.id,j.draft_id,p.revision,'blocked',reason,jsonb_build_object('version','automatic-release-v1','completed_checks',proof,'no_publication',true,'no_debit',true)) on conflict(job_id) do nothing;
+  insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'monthly_auto_release_run',j.id,'INSERT',jsonb_build_object('execution','automatic_rules','outcome','manual_required','reason',reason));
+  return jsonb_build_object('state','manual_required','jobId',j.id,'draftId',j.draft_id,'reason',reason);
+ end;
+end $$;
+create or replace function public.get_auto_release_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('policy',(select jsonb_build_object('enabled',enabled,'revision',revision,'max_minor',max_minor::text,'max_growth_bps',max_growth_bps,'canada_bps',canada_bps,'china_bps',china_bps,'transfer_bps',transfer_bps) from public.monthly_auto_release_policies where binding_id=p_binding),'runs',(select coalesce(jsonb_agg(t),'[]'::jsonb) from (select r.state,r.reason,r.draft_id,j.month from public.monthly_auto_release_runs r join public.monthly_automation_jobs j on j.id=r.job_id where r.binding_id=p_binding order by r.created_at desc limit 3)t));
+end $$;
+revoke all on function public.auto_release_effective_rates(uuid,date),public.get_monthly_auto_release_rates(uuid),public.configure_monthly_auto_release(uuid,boolean,bigint,integer,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.get_monthly_auto_release_rates(uuid),public.configure_monthly_auto_release(uuid,boolean,bigint,integer,text,text) to authenticated;
+notify pgrst,'reload schema';
+-- END 060_automatic_release_pricing_defaults.sql
+
+-- START 061_monthly_source_stabilization.sql
+-- Preview: delayed repeated source verification; no account/global activation.
+
+alter table public.monthly_automation_jobs add column verified_fingerprint text;
+create table public.monthly_source_observations(id bigint generated always as identity primary key,job_id uuid not null references public.monthly_automation_jobs(id),fingerprint text not null,observed_at timestamptz not null default clock_timestamp(),raw_sha256 text not null,report jsonb not null);
+create index monthly_source_observations_job on public.monthly_source_observations(job_id,id desc);
+alter table public.monthly_source_observations enable row level security;
+revoke all on public.monthly_source_observations from public,anon,authenticated,service_role;
+create trigger immutable_monthly_observation before update or delete on public.monthly_source_observations for each row execute function public.lock_posted_money();
+create function public.monthly_source_fingerprint(p jsonb) returns text language sql immutable set search_path='' as $$
+ select encode(sha256(convert_to(jsonb_build_object('account',p->'account','since',p->'since','until',p->'until','check',p->'check','dailySpendMicros',p->'dailySpendMicros','periodSpendMicros',p->'periodSpendMicros','missingDates',p->'missingDates','startBoundary',p->'startBoundary','endBoundary',p->'endBoundary','daily',(select jsonb_agg(jsonb_build_object('date',x->>'date','spendMicros',x->>'spendMicros','impressions',x->>'impressions','clicks',x->>'clicks') order by x->>'date') from jsonb_array_elements(p->'daily')x))::text,'UTF8')),'hex')
+$$;
+create function public.monthly_source_rows_valid(p jsonb,p_month date) returns boolean language sql immutable set search_path='' as $$
+ select coalesce(jsonb_typeof(p->'daily')='array' and coalesce(p->>'periodSpendMicros','') ~ '^[0-9]{1,30}$' and (select count(*)=extract(day from (p_month+interval '1 month'-interval '1 day')) and count(distinct x->>'date')=count(*) and bool_and((x->>'date')::date>=p_month and (x->>'date')::date<(p_month+interval '1 month')::date and coalesce(x->>'spendMicros','') ~ '^[0-9]{1,30}$') and sum((x->>'spendMicros')::numeric)=(p->>'periodSpendMicros')::numeric from jsonb_array_elements(p->'daily')x),false)
+$$;
+create function public.observe_monthly_source(p_job uuid,p_lease uuid,p_report jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;b public.ads_reporting_bindings%rowtype;last public.monthly_source_observations%rowtype;fp text;n integer;closed_at timestamptz;
+begin
+ select * into j from public.monthly_automation_jobs where id=p_job for update;
+ if j.id is null or j.state<>'running' or j.lease_token is distinct from p_lease or j.lease_until<=now() then raise exception 'Lease expired' using errcode='40001';end if;
+ select * into b from public.ads_reporting_bindings where id=j.binding_id;
+ closed_at:=((j.month+interval '1 month')::timestamp at time zone (p_report#>>'{account,timezone}'));
+ if not public.monthly_source_rows_valid(p_report,j.month) or closed_at is null or now()<closed_at+interval '6 hours' or p_report#>>'{account,id}' is distinct from b.account_id or p_report#>>'{account,currency_code}' is distinct from 'CAD'
+ or p_report->>'since' is distinct from j.month::text or p_report->>'until' is distinct from (j.month+interval '1 month'-interval '1 day')::date::text
+ or p_report->>'check' is distinct from 'matched' or p_report->>'dailySpendMicros' is distinct from p_report->>'periodSpendMicros' or nullif(p_report->>'periodSpendMicros','') is null
+ or p_report->'missingDates' is distinct from '[]'::jsonb or jsonb_typeof(p_report->'daily') is distinct from 'array' or jsonb_array_length(p_report->'daily')=0 or coalesce(p_report->>'rawSha256','') !~ '^[a-f0-9]{64}$' then raise exception 'Complete closed source required' using errcode='22023';end if;
+ fp:=public.monthly_source_fingerprint(p_report);
+ select * into last from public.monthly_source_observations where job_id=j.id order by id desc limit 1;
+ if last.id is not null and clock_timestamp()<last.observed_at+interval '12 hours' then
+ update public.monthly_automation_jobs set state='retry',attempts=0,available_at=last.observed_at+interval '12 hours',error_code='source_stabilizing',lease_token=null,lease_until=null where id=j.id;
+ return jsonb_build_object('state','awaiting_source','jobId',j.id);end if;
+ insert into public.monthly_source_observations(job_id,fingerprint,raw_sha256,report) values(j.id,fp,p_report->>'rawSha256',p_report);
+ if last.fingerprint=fp and last.observed_at<=clock_timestamp()-interval '12 hours' then
+ update public.monthly_automation_jobs set verified_fingerprint=fp,error_code=null where id=j.id;
+ return jsonb_build_object('state','stable','jobId',j.id);end if;
+ select count(*) into n from public.monthly_source_observations where job_id=j.id;
+ update public.monthly_automation_jobs set state=case when n>=5 then 'failed' else 'retry' end,attempts=case when n>=5 then 5 else 0 end,available_at=clock_timestamp()+interval '12 hours',error_code=case when n>=5 then 'source_not_stable' else 'source_stabilizing' end,verified_fingerprint=null,lease_token=null,lease_until=null,updated_at=now() where id=j.id;
+ return jsonb_build_object('state',case when n>=5 then 'manual_required' else 'awaiting_source' end,'jobId',j.id,'reason',case when n>=5 then 'source_not_stable' else 'source_stabilizing' end);
+end $$;
+alter function public.complete_monthly_automation(uuid,uuid,jsonb,jsonb) rename to complete_monthly_automation_verified_core;
+revoke all on function public.complete_monthly_automation_verified_core(uuid,uuid,jsonb,jsonb) from public,anon,authenticated,service_role;
+create function public.complete_monthly_automation(p_job uuid,p_lease uuid,p_report jsonb,p_snapshot jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;
+begin
+ select * into j from public.monthly_automation_jobs where id=p_job for update;
+ if j.verified_fingerprint is null or j.verified_fingerprint is distinct from public.monthly_source_fingerprint(p_report) then raise exception 'Repeated source verification required' using errcode='23514';end if;
+ return public.complete_monthly_automation_verified_core(p_job,p_lease,p_report,p_snapshot);
+end $$;
+create table public.monthly_statement_rechecks(statement_id uuid primary key references public.monthly_client_statements(id),checked_at timestamptz,lease_token uuid,lease_until timestamptz,error_code text);
+create table public.monthly_statement_differences(id uuid primary key default gen_random_uuid(),statement_id uuid not null references public.monthly_client_statements(id),fingerprint text not null,original_micros numeric not null,observed_micros numeric not null,report jsonb not null,created_at timestamptz not null default clock_timestamp(),unique(statement_id,fingerprint));
+alter table public.monthly_statement_rechecks enable row level security;
+alter table public.monthly_statement_differences enable row level security;
+revoke all on public.monthly_statement_rechecks,public.monthly_statement_differences from public,anon,authenticated,service_role;
+create trigger immutable_statement_difference before update or delete on public.monthly_statement_differences for each row execute function public.lock_posted_money();
+create function public.claim_statement_recheck(p_account text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare s public.monthly_client_statements%rowtype;b public.ads_reporting_bindings%rowtype;t uuid:=gen_random_uuid();r uuid;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account and active;
+ if b.id is null then return null;end if;
+ insert into public.monthly_statement_rechecks(statement_id) select id from public.monthly_client_statements where binding_id=b.id and publication_mode='automatic_rules' and published_at>=now()-interval '90 days' on conflict do nothing;
+ select x.statement_id into r from public.monthly_statement_rechecks x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=b.id and (x.checked_at is null or x.checked_at<=now()-interval '24 hours') and (x.lease_until is null or x.lease_until<=now()) and y.published_at>=now()-interval '90 days' order by x.checked_at nulls first,y.month for update of x skip locked limit 1;
+ if r is null then return null;end if;
+ update public.monthly_statement_rechecks set lease_token=t,lease_until=now()+interval '5 minutes' where statement_id=r;
+ select * into s from public.monthly_client_statements where id=r;
+ return jsonb_build_object('statementId',r,'accountId',b.account_id,'month',to_char(s.month,'YYYY-MM'),'leaseToken',t);
+end $$;
+create function public.record_statement_recheck(p_statement uuid,p_lease uuid,p_report jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare s public.monthly_client_statements%rowtype;d public.monthly_settlement_drafts%rowtype;old public.ads_reporting_snapshots%rowtype;r public.monthly_statement_rechecks%rowtype;fp text;amount numeric;
+begin
+ select * into s from public.monthly_client_statements where id=p_statement;
+ perform 1 from public.client_wallets where id=s.wallet_id for update;
+ select * into r from public.monthly_statement_rechecks where statement_id=p_statement for update;
+ if r.statement_id is null or r.lease_token is distinct from p_lease or r.lease_until<=now() then raise exception 'Lease expired' using errcode='40001';end if;
+ if p_report is null then update public.monthly_statement_rechecks set checked_at=now(),error_code='source_unavailable',lease_token=null,lease_until=null where statement_id=p_statement;return jsonb_build_object('state','unconfirmed');end if;
+ select * into d from public.monthly_settlement_drafts where id=s.draft_id;
+ select * into old from public.ads_reporting_snapshots where id=d.snapshot_id;
+ if not public.monthly_source_rows_valid(p_report,s.month) or p_report#>>'{account,id}' is distinct from old.account_id or p_report#>>'{account,currency_code}' is distinct from old.currency or p_report#>>'{account,timezone}' is distinct from old.timezone or p_report->>'since' is distinct from old.since::text or p_report->>'until' is distinct from old.until::text or p_report->>'check' is distinct from 'matched' or p_report->>'dailySpendMicros' is distinct from p_report->>'periodSpendMicros' or nullif(p_report->>'periodSpendMicros','') is null or p_report->'missingDates' is distinct from '[]'::jsonb then raise exception 'Complete same-period source required' using errcode='22023';end if;
+ fp:=public.monthly_source_fingerprint(p_report);amount:=(p_report->>'periodSpendMicros')::numeric;
+ update public.monthly_statement_rechecks set checked_at=now(),error_code=null,lease_token=null,lease_until=null where statement_id=p_statement;
+ if fp is distinct from public.monthly_source_fingerprint(old.report) then
+ insert into public.monthly_statement_differences(statement_id,fingerprint,original_micros,observed_micros,report) values(p_statement,fp,old.period_spend_micros,amount,p_report) on conflict do nothing;
+ return jsonb_build_object('state','manual_required','statementId',s.id,'reason','posted_source_changed');end if;
+ return jsonb_build_object('state','idle');
+end $$;
+create function public.get_monthly_verification_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('monitoring',(select coalesce(jsonb_agg(t),'[]') from (select x.checked_at,x.error_code from public.monthly_statement_rechecks x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=p_binding order by x.checked_at desc nulls last limit 3)t),'jobs',(select coalesce(jsonb_agg(t),'[]') from (select j.id,j.month,j.state,j.error_code,j.available_at,(select count(*) from public.monthly_source_observations o where o.job_id=j.id)::integer as reads from public.monthly_automation_jobs j where binding_id=p_binding order by month desc limit 3)t),'differences',(select coalesce(jsonb_agg(t),'[]') from (select x.id,x.statement_id,s.month,x.original_micros::text,x.observed_micros::text,x.created_at from public.monthly_statement_differences x join public.monthly_client_statements s on s.id=x.statement_id where s.binding_id=p_binding order by x.created_at desc limit 20)t));
+end $$;
+create or replace function public.claim_monthly_automation(p_account text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;bound public.ads_reporting_bindings%rowtype;token uuid:=gen_random_uuid();r jsonb;
+begin
+ -- Grants, rather than forged staff JWTs, authorize the worker.
+ insert into public.monthly_automation_jobs(binding_id,month,settings_revision,agreement,authorized_by)
+ select b.id,date_trunc('month',now() at time zone s.timezone)::date-interval '1 month',c.revision,c.agreement,c.authorized_by
+ from public.monthly_automation_settings c join public.ads_reporting_bindings b on b.id=c.binding_id
+ join public.staff_members a on a.user_id=c.authorized_by and a.active and a.role='admin'
+ join lateral(select timezone from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc limit 1)s on true
+ where c.enabled and b.active and b.account_id=p_account and now()>=(date_trunc('month',now() at time zone s.timezone) at time zone s.timezone)+interval '6 hours' and (c.first_month is null or (date_trunc('month',now() at time zone s.timezone)::date-interval '1 month')::date>=c.first_month) on conflict(binding_id,month) do update set state='pending',settings_revision=excluded.settings_revision,agreement=excluded.agreement,authorized_by=excluded.authorized_by,attempts=0,available_at=now(),error_code=null where public.monthly_automation_jobs.state='cancelled';
+ update public.monthly_automation_jobs set state='failed',error_code='attempts_exhausted',lease_token=null,lease_until=null where state='running' and lease_until<now() and attempts>=5;
+ select q.* into j from public.monthly_automation_jobs q join public.monthly_automation_settings c on c.binding_id=q.binding_id and c.enabled and c.revision=q.settings_revision
+ join public.ads_reporting_bindings b on b.id=q.binding_id and b.active and b.account_id=p_account
+ join public.staff_members a on a.user_id=q.authorized_by and a.active and a.role='admin'
+ where (c.first_month is null or q.month>=c.first_month) and q.attempts<5 and q.available_at<=now() and (q.state in ('pending','retry') or (q.state='running' and q.lease_until<now()))
+ order by q.month,q.created_at for update of q skip locked limit 1;
+ if not found then return null;end if;
+ update public.monthly_automation_jobs set state='running',attempts=attempts+1,lease_token=token,lease_until=now()+interval '5 minutes',updated_at=now() where id=j.id;
+ select * into bound from public.ads_reporting_bindings where id=j.binding_id;
+ select jsonb_build_object('id',j.id,'bindingId',bound.id,'organizationId',bound.organization_id,'accountId',bound.account_id,'month',to_char(j.month,'YYYY-MM'),'agreement',j.agreement,'leaseToken',token,
+ 'systemRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id is null and effective_month<=j.month order by effective_month desc,revision desc limit 1)x),
+ 'customerRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id=bound.organization_id and effective_month<=j.month order by effective_month desc,revision desc limit 1)x)) into r;
+ return r;
+end $$;
+create or replace function public.release_automatic_month(p_account text,p_test_org uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare b public.ads_reporting_bindings%rowtype;p public.monthly_auto_release_policies%rowtype;c public.monthly_automation_settings%rowtype;
+ j public.monthly_automation_jobs%rowtype;d public.monthly_settlement_drafts%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;
+ w public.client_wallets%rowtype;r uuid;statement uuid;reason text:='storage_error';proof jsonb:='[]'::jsonb;expected jsonb;ref jsonb;effective jsonb;
+ cad bigint;ca bigint;upcad bigint;adcny bigint;upcny bigint;cn bigint;cost bigint;total bigint;previous bigint;available numeric;rate numeric;end_date date;key text;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account;
+ if b.id is null then return jsonb_build_object('state','idle');end if;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id;
+ if p.binding_id is null or not p.enabled then return jsonb_build_object('state','disabled');end if;
+ select * into j from public.monthly_automation_jobs x where x.binding_id=b.id and x.state='prepared' and not exists(select 1 from public.monthly_auto_release_runs v where v.job_id=x.id) order by x.month,x.created_at limit 1;
+ if j.id is null then return jsonb_build_object('state','idle');end if;
+ -- Wallet first, then binding/settings/policy: manual publication and refunds use the same money lock.
+ select * into w from public.client_wallets where organization_id=b.organization_id and currency='CNY' for update;
+ perform 1 from public.ads_reporting_bindings where id=b.id for share;
+ select * into b from public.ads_reporting_bindings where id=b.id;
+ select * into c from public.monthly_automation_settings where binding_id=b.id for share;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id for share;
+ select * into j from public.monthly_automation_jobs where id=j.id for update;
+ if exists(select 1 from public.monthly_auto_release_runs where job_id=j.id) then return jsonb_build_object('state','idle');end if;
+ begin
+  reason:='authorization_changed';
+  if b.id is null or c.binding_id is null or p.binding_id is null or not b.active or not c.enabled or not p.enabled or c.first_month is distinct from p.first_month or c.revision<>p.settings_revision or j.settings_revision<>c.revision or j.state<>'prepared'
+   or j.created_at<p.authorized_at or j.month<p.first_month
+   or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin')
+   or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Release blocked';end if;
+  reason:='test_scope';
+  if p_test_org is not null and (b.organization_id<>p_test_org or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）')) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('authorization');
+  select * into d from public.monthly_settlement_drafts where id=j.draft_id for update;
+  select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+  select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+  reason:='scope_or_source';end_date:=(j.month+interval '1 month'-interval '1 day')::date;
+  if d.id is null or d.binding_id<>b.id or d.organization_id<>b.organization_id or d.month<>j.month or d.quote_id<>j.quote_id or d.snapshot_id<>j.source_id
+   or q.organization_id<>b.organization_id or q.period<>j.month or q.id is null or s.id is null or s.timezone is null or s.account_id<>p_account or s.currency<>'CAD' or s.since<>j.month or s.until<>end_date
+   or end_date>=(now() at time zone s.timezone)::date
+   or q.private_snapshot#>>'{automation,sourceId}' is distinct from s.id::text or q.private_snapshot#>>'{automation,bindingId}' is distinct from b.id::text
+   or q.private_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Release blocked';end if;
+  effective:=public.resolve_ads_month(s.id);
+  if effective->>'ready' is distinct from 'true' or coalesce(effective->>'coverage_kind','') not in ('complete_rows','aggregate_verified')
+   or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+   or exists(select 1 from public.ads_reporting_snapshots newer where newer.account_id=p_account and newer.since=j.month and newer.until=end_date and newer.id<>s.id and newer.created_at>=s.created_at) then raise exception 'Release blocked';end if;
+  reason:='source_verification_required';
+  if j.verified_fingerprint is null or j.verified_fingerprint is distinct from public.monthly_source_fingerprint(s.report) then raise exception 'Release blocked';end if;
+  reason:='posted_source_changed';
+  if exists(select 1 from public.monthly_statement_differences x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=b.id) then raise exception 'Release blocked';end if;
+  reason:='reference_invalid';ref:=q.private_snapshot->'referenceProof';
+  if coalesce(ref->>'date','') !~ '^\d{4}-\d{2}-\d{2}$' or nullif(ref->>'fetchedAt','') is null or ref->>'source' is distinct from 'Bank of Canada' or ref->>'series' is distinct from 'FXCNYCAD' or ref->>'policy' is distinct from 'month_end_last_published'
+   or ref->>'billingMonth' is distinct from to_char(j.month,'YYYY-MM') or ref->>'rate' is distinct from q.private_snapshot->>'rate'
+   or ref->>'date' is distinct from q.private_snapshot->>'referenceDate' or ref->>'sourceUrl' is distinct from ('https://www.bankofcanada.ca/valet/observations/FXCNYCAD/json?start_date='||j.month::text||'&end_date='||end_date::text)
+   or ((ref->>'fetchedAt')::timestamptz at time zone 'America/Toronto')::date<=end_date or (ref->>'date')::date<j.month or (ref->>'date')::date>end_date or end_date-(ref->>'date')::date>7
+   or coalesce(ref->>'rate','') !~ '^[0-9]{1,4}\.[0-9]{8}$' or (ref->>'rate')::numeric<=0
+   or coalesce(ref->>'originalCnyCad','') !~ '^[0-9]{1,4}(\.[0-9]{1,12})?$' or (ref->>'originalCnyCad')::numeric<=0
+   or round(1/(ref->>'originalCnyCad')::numeric,8)<>(ref->>'rate')::numeric or (ref->>'fetchedAt')::timestamptz>now()+interval '5 minutes' then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('source_and_reference');
+  reason:='rates_changed';
+  lock table public.monthly_pricing_rates in share mode;
+  expected:=public.auto_release_effective_rates(b.organization_id,j.month);
+  if (expected->>'canada_bps')::integer is distinct from p.canada_bps or (expected->>'china_bps')::integer is distinct from p.china_bps or (expected->>'transfer_bps')::integer is distinct from p.transfer_bps then raise exception 'Release blocked';end if;
+  reason:='rules_or_calculation';rate:=(ref->>'rate')::numeric;cad:=round(s.period_spend_micros/10000,0)::bigint;
+  if q.private_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or q.private_snapshot->>'rateMode' is distinct from 'automatic'
+   or q.private_snapshot->'canadaRule' is distinct from jsonb_build_object('mode','percentage','basis','platform_ad_spend','basisPoints',p.canada_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'chinaRule' is distinct from jsonb_build_object('mode','percentage','basis','upstream_total','basisPoints',p.china_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'transferRule' is distinct from jsonb_build_object('mode','markup','basisPoints',p.transfer_bps,'fixedMinor','0','bearer','customer','includedInRate',false) then raise exception 'Release blocked';end if;
+  ca:=round(cad::numeric*p.canada_bps/10000,0)::bigint;upcad:=cad+ca;adcny:=round(cad*rate,0)::bigint;upcny:=round(upcad*rate,0)::bigint;
+  cn:=round(upcny::numeric*p.china_bps/10000,0)::bigint;cost:=round(upcny::numeric*p.transfer_bps/10000,0)::bigint;total:=upcny+cn+cost;
+  expected:=jsonb_build_object('sourceCadMinor',cad::text,'canadaFeeCadMinor',ca::text,'upstreamCadMinor',upcad::text,'adCnyMinor',adcny::text,'canadaFeeCnyMinor',(upcny-adcny)::text,'upstreamCnyMinor',upcny::text,'chinaFeeCnyMinor',cn::text,'totalCnyMinor',(upcny+cn)::text,'costMinor',cost::text,'customerCostMinor',cost::text,'agencyCostMinor','0','finalMinor',total::text);
+  for key in select jsonb_object_keys(expected) loop if q.private_snapshot->key is distinct from expected->key then raise exception 'Release blocked';end if;end loop;
+  if d.source_cad_minor<>cad or d.total_cny_minor<>total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('approved_rules_and_recalculation');
+  reason:='conflict_or_dispute';
+  if exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id)
+   or exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived)
+   or exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=d.month and id<>d.id)
+   or exists(select 1 from public.service_requests where organization_id=b.organization_id and (category='billing' or statement_id is not null) and status<>'resolved')
+   or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+   or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Release blocked';end if;
+  reason:='earlier_month_unsettled';
+  if exists(select 1 from (select p.first_month as period union select (x.month+interval '1 month')::date from public.monthly_client_statements x where x.binding_id=b.id and x.month>=p.first_month) candidate where candidate.period<j.month and not exists(select 1 from public.monthly_client_statements x where x.binding_id=b.id and x.month=candidate.period)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('no_conflict_dispute_or_gap');
+  reason:='amount_limit';
+  if p.max_minor is not null and total>p.max_minor then raise exception 'Release blocked';end if;
+  select total_cny_minor into previous from public.monthly_client_statements where binding_id=b.id and month<j.month order by month desc limit 1;
+  if p.max_growth_bps is not null and previous is not null and ((previous=0 and total>0) or (previous>0 and abs(total-previous)::numeric*10000>previous::numeric*p.max_growth_bps)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('amount_limits');
+  reason:='insufficient_available_balance';
+  if w.id is null then raise exception 'Release blocked';end if;
+  available:=public.refund_available(w.id);
+  if available<total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('available_prepaid_balance');
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,proof)
+  values(j.id,b.id,d.id,p.revision,'passed',jsonb_build_object('version','automatic-release-v1','checks',proof,'source_id',s.id,'source_sha256',s.report->>'rawSha256','quote_id',q.id,'policy',to_jsonb(p),'calculated',expected,'reference',ref)) returning id into r;
+  reason:='publication_conflict';
+  statement:=public.post_monthly_statement_internal(d.id,
+   (case when p_test_org is not null then '[ACCEPTANCE-TEST-NOT-PAYABLE] ' else '' end)||to_char(j.month,'YYYY-MM')||' 广告投放及执行服务、综合服务费。',q.private_snapshot,r);
+  set constraints public.complete_monthly_statement_posting immediate;
+  return jsonb_build_object('state','published','jobId',j.id,'draftId',d.id,'statementId',statement);
+ exception when others then
+  -- This subtransaction rolls back any partial statement, debit and passed proof before recording the exception.
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,reason,proof)
+  values(j.id,b.id,j.draft_id,p.revision,'blocked',reason,jsonb_build_object('version','automatic-release-v1','completed_checks',proof,'no_publication',true,'no_debit',true)) on conflict(job_id) do nothing;
+  insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'monthly_auto_release_run',j.id,'INSERT',jsonb_build_object('execution','automatic_rules','outcome','manual_required','reason',reason));
+  return jsonb_build_object('state','manual_required','jobId',j.id,'draftId',j.draft_id,'reason',reason);
+ end;
+end $$;
+create or replace function public.get_account_billing_overview(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare b record;first_date date;enabled boolean;tz text;current_month date;last_month date;next_month date;draft_month date;target date;gap boolean;flow jsonb;j jsonb;result jsonb:='[]'::jsonb;
+begin
+ if not public.has_ops_capability('finance.read',p_org) then raise exception 'Forbidden' using errcode='42501';end if;
+ for b in select x.*,coalesce(a.label,x.account_id) label from public.ads_reporting_bindings x join public.ad_accounts a on a.id=x.ad_account_id where x.organization_id=p_org order by x.account_id loop
+  first_date:=null;enabled:=false;tz:=null;current_month:=null;last_month:=null;next_month:=null;draft_month:=null;target:=null;gap:=false;flow:=null;j:=null;
+  select c.first_month,c.enabled into first_date,enabled from public.monthly_automation_settings c where c.binding_id=b.id;
+  select timezone into tz from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc,id desc limit 1;
+  if tz is not null then current_month:=date_trunc('month',now() at time zone tz)::date;end if;
+  select max(month) into last_month from public.monthly_client_statements where binding_id=b.id;
+  -- The earliest missing month is either the first month or the successor of a published month.
+  -- This avoids both skipping gaps and expanding decades of monthly dates.
+  if first_date is not null and current_month is not null then
+   select min(c.period) into next_month from (
+    select first_date as period union select (s.month+interval '1 month')::date from public.monthly_client_statements s where s.binding_id=b.id and s.month>=first_date
+   ) c where c.period>=first_date and c.period<current_month and not exists(select 1 from public.monthly_client_statements s where s.binding_id=b.id and s.month=c.period);
+   gap:=coalesce(next_month is not null and last_month>next_month,false);
+  end if;
+  select min(d.month) into draft_month from public.monthly_settlement_drafts d where d.binding_id=b.id and not exists(select 1 from public.monthly_client_statements s where s.binding_id=b.id and s.month=d.month);
+  target:=coalesce(next_month,draft_month,case when first_date is not null and current_month is not null then greatest(first_date,current_month) end);
+  if target is not null then
+   select value into flow from jsonb_array_elements(public.get_month_close_overview(p_org,target)->'accounts') where value->>'binding_id'=b.id::text;
+  end if;
+  select jsonb_build_object('month',q.month,'state',q.state,'error_code',q.error_code) into j from public.monthly_automation_jobs q where q.binding_id=b.id order by q.month desc limit 1;
+  result:=result||jsonb_build_array(jsonb_build_object('binding_id',b.id,'account_id',b.account_id,'account_label',b.label,'active',b.active,'first_month',first_date,'automatic',coalesce(enabled,false),'timezone',tz,'current_month',current_month,'last_published_month',last_month,'next_month',next_month,'gap',gap,'task_month',target,'flow',flow,'job',j));
+ end loop;
+ return jsonb_build_object('organization_id',p_org,'accounts',result);
+end $$;
+create or replace function public.get_auto_release_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('source_difference_count',(select count(*) from public.monthly_statement_differences x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=p_binding),'policy',(select jsonb_build_object('enabled',enabled,'revision',revision,'max_minor',max_minor::text,'max_growth_bps',max_growth_bps,'canada_bps',canada_bps,'china_bps',china_bps,'transfer_bps',transfer_bps) from public.monthly_auto_release_policies where binding_id=p_binding),'runs',(select coalesce(jsonb_agg(t),'[]'::jsonb) from (select r.state,r.reason,r.draft_id,j.month from public.monthly_auto_release_runs r join public.monthly_automation_jobs j on j.id=r.job_id where r.binding_id=p_binding order by r.created_at desc limit 3)t));
+end $$;
+revoke all on function public.monthly_source_rows_valid(jsonb,date),public.monthly_source_fingerprint(jsonb),public.observe_monthly_source(uuid,uuid,jsonb),public.complete_monthly_automation(uuid,uuid,jsonb,jsonb),public.claim_statement_recheck(text),public.record_statement_recheck(uuid,uuid,jsonb),public.get_monthly_verification_state(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.observe_monthly_source(uuid,uuid,jsonb),public.complete_monthly_automation(uuid,uuid,jsonb,jsonb),public.claim_statement_recheck(text),public.record_statement_recheck(uuid,uuid,jsonb) to service_role;
+grant execute on function public.get_monthly_verification_state(uuid) to authenticated;
+notify pgrst,'reload schema';
+-- END 061_monthly_source_stabilization.sql
+
+-- START 062_monthly_statement_adjustments.sql
+create table public.monthly_adjustment_drafts(id uuid primary key,binding_id uuid not null references public.ads_reporting_bindings(id),difference_id uuid not null references public.monthly_statement_differences(id),statement_id uuid not null references public.monthly_client_statements(id),amount_minor bigint not null,target_minor bigint not null,prior_adjustment_minor bigint not null,reference text not null check(char_length(btrim(reference)) between 3 and 1000),prepared_by uuid not null references auth.users(id),created_at timestamptz not null default clock_timestamp());
+create table public.monthly_adjustment_reviews(draft_id uuid primary key references public.monthly_adjustment_drafts(id),decision text not null check(decision in ('approved','rejected')),note text not null check(char_length(btrim(note)) between 3 and 1000),reviewed_by uuid not null references auth.users(id),created_at timestamptz not null default clock_timestamp());
+create table public.monthly_adjustment_publications(draft_id uuid primary key references public.monthly_adjustment_drafts(id),published_by uuid not null references auth.users(id),published_at timestamptz not null default clock_timestamp());
+alter table public.monthly_adjustment_drafts enable row level security;alter table public.monthly_adjustment_reviews enable row level security;alter table public.monthly_adjustment_publications enable row level security;
+revoke all on public.monthly_adjustment_drafts,public.monthly_adjustment_reviews,public.monthly_adjustment_publications from public,anon,authenticated,service_role;
+create trigger immutable_adjustment_draft before update or delete on public.monthly_adjustment_drafts for each row execute function public.lock_posted_money();
+create trigger immutable_adjustment_review before update or delete on public.monthly_adjustment_reviews for each row execute function public.lock_posted_money();
+create trigger immutable_adjustment_publication before update or delete on public.monthly_adjustment_publications for each row execute function public.lock_posted_money();
+create function public.monthly_difference_unresolved(p_id uuid) returns boolean language sql stable security definer set search_path='' as $$
+ select not exists(select 1 from public.monthly_adjustment_drafts a join public.monthly_adjustment_publications p on p.draft_id=a.id join public.monthly_statement_differences x on x.id=a.difference_id where a.statement_id=(select statement_id from public.monthly_statement_differences where id=p_id) and x.created_at>=(select created_at from public.monthly_statement_differences where id=p_id))
+$$;
+create function public.prepare_monthly_adjustment(p_difference uuid,p_request uuid,p_reference text) returns uuid language plpgsql security definer set search_path='' as $$
+declare x public.monthly_statement_differences%rowtype;s public.monthly_client_statements%rowtype;d public.monthly_settlement_drafts%rowtype;q jsonb;a public.monthly_adjustment_drafts%rowtype;cad numeric;ca numeric;up numeric;cn numeric;fee numeric;total bigint;prior bigint;
+begin
+ select * into x from public.monthly_statement_differences where id=p_difference;
+ select * into s from public.monthly_client_statements where id=x.statement_id for update;
+ if s.id is null or not public.has_ops_capability('finance.prepare',s.organization_id) then raise exception 'Forbidden' using errcode='42501';end if;
+ if p_request is null or p_reference is null or char_length(btrim(p_reference)) not between 3 and 1000 then raise exception 'Adjustment evidence required' using errcode='22023';end if;
+ select * into a from public.monthly_adjustment_drafts where id=p_request;
+ if found then if a.difference_id=p_difference and a.prepared_by=auth.uid() and a.reference=btrim(p_reference) then return a.id;end if;raise exception 'Request differs' using errcode='40001';end if;
+ if not public.monthly_difference_unresolved(x.id) or exists(select 1 from public.monthly_statement_differences where statement_id=s.id and created_at>x.created_at) then raise exception 'Difference resolved or superseded' using errcode='40001';end if;
+ select * into d from public.monthly_settlement_drafts where id=s.draft_id;
+ select private_snapshot into q from public.agency_quote_snapshots where id=d.quote_id;
+ if s.publication_mode<>'automatic_rules' or q->>'calculationVersion' is distinct from 'two-agency-v1' then raise exception 'Supported original quote required' using errcode='22023';end if;
+ cad:=round(x.observed_micros/10000,0);ca:=round(cad*(q#>>'{canadaRule,basisPoints}')::numeric/10000,0);up:=round((cad+ca)*(q->>'rate')::numeric,0);cn:=round(up*(q#>>'{chinaRule,basisPoints}')::numeric/10000,0);fee:=round(up*(q#>>'{transferRule,basisPoints}')::numeric/10000,0);total:=(up+cn+fee)::bigint;
+ if total<0 or total>9999999999 then raise exception 'Adjustment amount invalid' using errcode='22023';end if;
+ select coalesce(sum(z.amount_minor),0)::bigint into prior from public.monthly_adjustment_drafts z join public.monthly_adjustment_publications p on p.draft_id=z.id where z.statement_id=s.id;
+ insert into public.monthly_adjustment_drafts(id,binding_id,difference_id,statement_id,amount_minor,target_minor,prior_adjustment_minor,reference,prepared_by) values(p_request,s.binding_id,x.id,s.id,total-s.total_cny_minor-prior,total,prior,btrim(p_reference),auth.uid());
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_adjustment',p_request,'INSERT',jsonb_build_object('statement_id',s.id,'amount_minor',(total-s.total_cny_minor-prior)::text,'no_posting',true));return p_request;
+end $$;
+create function public.review_monthly_adjustment(p_draft uuid,p_decision text,p_note text) returns void language plpgsql security definer set search_path='' as $$
+declare a public.monthly_adjustment_drafts%rowtype;r public.monthly_adjustment_reviews%rowtype;org uuid;
+begin
+ select * into a from public.monthly_adjustment_drafts where id=p_draft for update;
+ select organization_id into org from public.monthly_client_statements where id=a.statement_id;
+ if org is null or not public.has_ops_capability('finance.review',org) or a.prepared_by=auth.uid() then raise exception 'Independent reviewer required' using errcode='42501';end if;
+ if p_decision is null or p_decision not in ('approved','rejected') or p_note is null or char_length(btrim(p_note)) not between 3 and 1000 then raise exception 'Review required' using errcode='22023';end if;
+ select * into r from public.monthly_adjustment_reviews where draft_id=a.id;
+ if found then if r.reviewed_by=auth.uid() and r.decision=p_decision and r.note=btrim(p_note) then return;end if;raise exception 'Review immutable' using errcode='40001';end if;
+ if exists(select 1 from public.monthly_adjustment_publications where draft_id=a.id) then raise exception 'Already published' using errcode='40001';end if;
+ insert into public.monthly_adjustment_reviews(draft_id,decision,note,reviewed_by) values(a.id,p_decision,btrim(p_note),auth.uid());
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_adjustment_review',a.id,'INSERT',jsonb_build_object('decision',p_decision,'no_posting',true));
+end $$;
+create function public.publish_monthly_adjustment(p_draft uuid,p_test_org uuid) returns uuid language plpgsql security definer set search_path='' as $$
+declare a public.monthly_adjustment_drafts%rowtype;s public.monthly_client_statements%rowtype;x public.monthly_statement_differences%rowtype;prior bigint;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ select * into a from public.monthly_adjustment_drafts where id=p_draft;
+ select * into s from public.monthly_client_statements where id=a.statement_id;
+ perform 1 from public.client_wallets where id=s.wallet_id for update;
+ select * into s from public.monthly_client_statements where id=a.statement_id for update;
+ select * into a from public.monthly_adjustment_drafts where id=p_draft for update;
+ if a.id is null then raise exception 'Adjustment unavailable' using errcode='22023';end if;
+ if exists(select 1 from public.monthly_adjustment_publications where draft_id=a.id) then return a.id;end if;
+ if p_test_org is not null and (s.organization_id<>p_test_org or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）')) then raise exception 'Test scope required' using errcode='42501';end if;
+ if not exists(select 1 from public.monthly_adjustment_reviews where draft_id=a.id and decision='approved' and reviewed_by<>a.prepared_by) then raise exception 'Independent approval required' using errcode='23514';end if;
+ select * into x from public.monthly_statement_differences where id=a.difference_id;
+ if not public.monthly_difference_unresolved(x.id) or exists(select 1 from public.monthly_statement_differences where statement_id=s.id and created_at>x.created_at) then raise exception 'Difference resolved or superseded' using errcode='40001';end if;
+ select coalesce(sum(z.amount_minor),0)::bigint into prior from public.monthly_adjustment_drafts z join public.monthly_adjustment_publications p on p.draft_id=z.id where z.statement_id=s.id;
+ if prior<>a.prior_adjustment_minor or a.target_minor<>s.total_cny_minor+prior+a.amount_minor then raise exception 'Prior adjustments changed; prepare again' using errcode='40001';end if;
+ if a.amount_minor>0 and public.refund_available(s.wallet_id)<a.amount_minor then raise exception 'Insufficient available balance' using errcode='22023';end if;
+ insert into public.monthly_adjustment_publications(draft_id,published_by) values(a.id,auth.uid());
+ if a.amount_minor<>0 then insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference) values(s.wallet_id,s.organization_id,'CNY','adjustment',-a.amount_minor,to_char(s.month,'YYYY-MM')||' 月度账单调整 / Statement adjustment','monthly-adjustment:'||a.id::text);end if;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_adjustment_publication',a.id,'INSERT',jsonb_build_object('statement_id',s.id,'amount_minor',a.amount_minor::text,'original_unchanged',true));return a.id;
+end $$;
+create function public.list_monthly_adjustments(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('can_prepare',public.has_ops_capability('finance.prepare',org),'can_review',public.has_ops_capability('finance.review',org),'can_publish',public.has_staff_access(array['admin']::text[]),'items',(select coalesce(jsonb_agg(t),'[]') from (select a.id,a.difference_id,a.statement_id,a.amount_minor::text,a.target_minor::text,a.reference,a.prepared_by=auth.uid() as prepared_by_me,r.decision,p.published_at from public.monthly_adjustment_drafts a left join public.monthly_adjustment_reviews r on r.draft_id=a.id left join public.monthly_adjustment_publications p on p.draft_id=a.id where a.binding_id=p_binding order by a.created_at desc limit 30)t));
+end $$;
+create function public.get_client_statement_adjustments(p_statement uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.monthly_client_statements where id=p_statement;
+ if org is null or not public.has_finance_access(org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return (select coalesce(jsonb_agg(t),'[]') from (select a.id,a.statement_id,a.amount_minor::text,p.published_at from public.monthly_adjustment_drafts a join public.monthly_adjustment_publications p on p.draft_id=a.id where a.statement_id=p_statement order by p.published_at)t);
+end $$;
+alter table public.monthly_statement_differences add column baseline_id uuid;
+-- No financial history is altered: existing NULL baseline values use the statement ID in the dedup index.
+alter table public.monthly_statement_differences drop constraint monthly_statement_differences_statement_id_fingerprint_key;
+create unique index monthly_difference_baseline_unique on public.monthly_statement_differences(statement_id,coalesce(baseline_id,statement_id),fingerprint);
+create or replace function public.record_statement_recheck(p_statement uuid,p_lease uuid,p_report jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare s public.monthly_client_statements%rowtype;d public.monthly_settlement_drafts%rowtype;old public.ads_reporting_snapshots%rowtype;r public.monthly_statement_rechecks%rowtype;fp text;amount numeric;baseline jsonb;epoch uuid;
+begin
+ select * into s from public.monthly_client_statements where id=p_statement;
+ perform 1 from public.client_wallets where id=s.wallet_id for update;
+ select * into r from public.monthly_statement_rechecks where statement_id=p_statement for update;
+ if r.statement_id is null or r.lease_token is distinct from p_lease or r.lease_until<=now() then raise exception 'Lease expired' using errcode='40001';end if;
+ if p_report is null then update public.monthly_statement_rechecks set checked_at=now(),error_code='source_unavailable',lease_token=null,lease_until=null where statement_id=p_statement;return jsonb_build_object('state','unconfirmed');end if;
+ select * into d from public.monthly_settlement_drafts where id=s.draft_id;
+ select * into old from public.ads_reporting_snapshots where id=d.snapshot_id;
+ if not public.monthly_source_rows_valid(p_report,s.month) or p_report#>>'{account,id}' is distinct from old.account_id or p_report#>>'{account,currency_code}' is distinct from old.currency or p_report#>>'{account,timezone}' is distinct from old.timezone or p_report->>'since' is distinct from old.since::text or p_report->>'until' is distinct from old.until::text or p_report->>'check' is distinct from 'matched' or p_report->>'dailySpendMicros' is distinct from p_report->>'periodSpendMicros' or nullif(p_report->>'periodSpendMicros','') is null or p_report->'missingDates' is distinct from '[]'::jsonb then raise exception 'Complete same-period source required' using errcode='22023';end if;
+ fp:=public.monthly_source_fingerprint(p_report);amount:=(p_report->>'periodSpendMicros')::numeric;
+ update public.monthly_statement_rechecks set checked_at=now(),error_code=null,lease_token=null,lease_until=null where statement_id=p_statement;
+ select z.report,a.id into baseline,epoch from public.monthly_adjustment_drafts a join public.monthly_adjustment_publications p on p.draft_id=a.id join public.monthly_statement_differences z on z.id=a.difference_id where a.statement_id=s.id order by p.published_at desc limit 1;
+ if fp is distinct from public.monthly_source_fingerprint(coalesce(baseline,old.report)) then
+ insert into public.monthly_statement_differences(statement_id,fingerprint,original_micros,observed_micros,report,baseline_id) values(p_statement,fp,coalesce((baseline->>'periodSpendMicros')::numeric,old.period_spend_micros),amount,p_report,coalesce(epoch,s.id)) on conflict do nothing;
+ return jsonb_build_object('state','manual_required','statementId',s.id,'reason','posted_source_changed');end if;
+ return jsonb_build_object('state','idle');
+end $$;
+create or replace function public.release_automatic_month(p_account text,p_test_org uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare b public.ads_reporting_bindings%rowtype;p public.monthly_auto_release_policies%rowtype;c public.monthly_automation_settings%rowtype;
+ j public.monthly_automation_jobs%rowtype;d public.monthly_settlement_drafts%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;
+ w public.client_wallets%rowtype;r uuid;statement uuid;reason text:='storage_error';proof jsonb:='[]'::jsonb;expected jsonb;ref jsonb;effective jsonb;
+ cad bigint;ca bigint;upcad bigint;adcny bigint;upcny bigint;cn bigint;cost bigint;total bigint;previous bigint;available numeric;rate numeric;end_date date;key text;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account;
+ if b.id is null then return jsonb_build_object('state','idle');end if;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id;
+ if p.binding_id is null or not p.enabled then return jsonb_build_object('state','disabled');end if;
+ select * into j from public.monthly_automation_jobs x where x.binding_id=b.id and x.state='prepared' and not exists(select 1 from public.monthly_auto_release_runs v where v.job_id=x.id) order by x.month,x.created_at limit 1;
+ if j.id is null then return jsonb_build_object('state','idle');end if;
+ -- Wallet first, then binding/settings/policy: manual publication and refunds use the same money lock.
+ select * into w from public.client_wallets where organization_id=b.organization_id and currency='CNY' for update;
+ perform 1 from public.ads_reporting_bindings where id=b.id for share;
+ select * into b from public.ads_reporting_bindings where id=b.id;
+ select * into c from public.monthly_automation_settings where binding_id=b.id for share;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id for share;
+ select * into j from public.monthly_automation_jobs where id=j.id for update;
+ if exists(select 1 from public.monthly_auto_release_runs where job_id=j.id) then return jsonb_build_object('state','idle');end if;
+ begin
+  reason:='authorization_changed';
+  if b.id is null or c.binding_id is null or p.binding_id is null or not b.active or not c.enabled or not p.enabled or c.first_month is distinct from p.first_month or c.revision<>p.settings_revision or j.settings_revision<>c.revision or j.state<>'prepared'
+   or j.created_at<p.authorized_at or j.month<p.first_month
+   or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin')
+   or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Release blocked';end if;
+  reason:='test_scope';
+  if p_test_org is not null and (b.organization_id<>p_test_org or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）')) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('authorization');
+  select * into d from public.monthly_settlement_drafts where id=j.draft_id for update;
+  select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+  select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+  reason:='scope_or_source';end_date:=(j.month+interval '1 month'-interval '1 day')::date;
+  if d.id is null or d.binding_id<>b.id or d.organization_id<>b.organization_id or d.month<>j.month or d.quote_id<>j.quote_id or d.snapshot_id<>j.source_id
+   or q.organization_id<>b.organization_id or q.period<>j.month or q.id is null or s.id is null or s.timezone is null or s.account_id<>p_account or s.currency<>'CAD' or s.since<>j.month or s.until<>end_date
+   or end_date>=(now() at time zone s.timezone)::date
+   or q.private_snapshot#>>'{automation,sourceId}' is distinct from s.id::text or q.private_snapshot#>>'{automation,bindingId}' is distinct from b.id::text
+   or q.private_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Release blocked';end if;
+  effective:=public.resolve_ads_month(s.id);
+  if effective->>'ready' is distinct from 'true' or coalesce(effective->>'coverage_kind','') not in ('complete_rows','aggregate_verified')
+   or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+   or exists(select 1 from public.ads_reporting_snapshots newer where newer.account_id=p_account and newer.since=j.month and newer.until=end_date and newer.id<>s.id and newer.created_at>=s.created_at) then raise exception 'Release blocked';end if;
+  reason:='source_verification_required';
+  if j.verified_fingerprint is null or j.verified_fingerprint is distinct from public.monthly_source_fingerprint(s.report) then raise exception 'Release blocked';end if;
+  reason:='posted_source_changed';
+  if exists(select 1 from public.monthly_statement_differences x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=b.id and public.monthly_difference_unresolved(x.id)) then raise exception 'Release blocked';end if;
+  reason:='reference_invalid';ref:=q.private_snapshot->'referenceProof';
+  if coalesce(ref->>'date','') !~ '^\d{4}-\d{2}-\d{2}$' or nullif(ref->>'fetchedAt','') is null or ref->>'source' is distinct from 'Bank of Canada' or ref->>'series' is distinct from 'FXCNYCAD' or ref->>'policy' is distinct from 'month_end_last_published'
+   or ref->>'billingMonth' is distinct from to_char(j.month,'YYYY-MM') or ref->>'rate' is distinct from q.private_snapshot->>'rate'
+   or ref->>'date' is distinct from q.private_snapshot->>'referenceDate' or ref->>'sourceUrl' is distinct from ('https://www.bankofcanada.ca/valet/observations/FXCNYCAD/json?start_date='||j.month::text||'&end_date='||end_date::text)
+   or ((ref->>'fetchedAt')::timestamptz at time zone 'America/Toronto')::date<=end_date or (ref->>'date')::date<j.month or (ref->>'date')::date>end_date or end_date-(ref->>'date')::date>7
+   or coalesce(ref->>'rate','') !~ '^[0-9]{1,4}\.[0-9]{8}$' or (ref->>'rate')::numeric<=0
+   or coalesce(ref->>'originalCnyCad','') !~ '^[0-9]{1,4}(\.[0-9]{1,12})?$' or (ref->>'originalCnyCad')::numeric<=0
+   or round(1/(ref->>'originalCnyCad')::numeric,8)<>(ref->>'rate')::numeric or (ref->>'fetchedAt')::timestamptz>now()+interval '5 minutes' then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('source_and_reference');
+  reason:='rates_changed';
+  lock table public.monthly_pricing_rates in share mode;
+  expected:=public.auto_release_effective_rates(b.organization_id,j.month);
+  if (expected->>'canada_bps')::integer is distinct from p.canada_bps or (expected->>'china_bps')::integer is distinct from p.china_bps or (expected->>'transfer_bps')::integer is distinct from p.transfer_bps then raise exception 'Release blocked';end if;
+  reason:='rules_or_calculation';rate:=(ref->>'rate')::numeric;cad:=round(s.period_spend_micros/10000,0)::bigint;
+  if q.private_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or q.private_snapshot->>'rateMode' is distinct from 'automatic'
+   or q.private_snapshot->'canadaRule' is distinct from jsonb_build_object('mode','percentage','basis','platform_ad_spend','basisPoints',p.canada_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'chinaRule' is distinct from jsonb_build_object('mode','percentage','basis','upstream_total','basisPoints',p.china_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'transferRule' is distinct from jsonb_build_object('mode','markup','basisPoints',p.transfer_bps,'fixedMinor','0','bearer','customer','includedInRate',false) then raise exception 'Release blocked';end if;
+  ca:=round(cad::numeric*p.canada_bps/10000,0)::bigint;upcad:=cad+ca;adcny:=round(cad*rate,0)::bigint;upcny:=round(upcad*rate,0)::bigint;
+  cn:=round(upcny::numeric*p.china_bps/10000,0)::bigint;cost:=round(upcny::numeric*p.transfer_bps/10000,0)::bigint;total:=upcny+cn+cost;
+  expected:=jsonb_build_object('sourceCadMinor',cad::text,'canadaFeeCadMinor',ca::text,'upstreamCadMinor',upcad::text,'adCnyMinor',adcny::text,'canadaFeeCnyMinor',(upcny-adcny)::text,'upstreamCnyMinor',upcny::text,'chinaFeeCnyMinor',cn::text,'totalCnyMinor',(upcny+cn)::text,'costMinor',cost::text,'customerCostMinor',cost::text,'agencyCostMinor','0','finalMinor',total::text);
+  for key in select jsonb_object_keys(expected) loop if q.private_snapshot->key is distinct from expected->key then raise exception 'Release blocked';end if;end loop;
+  if d.source_cad_minor<>cad or d.total_cny_minor<>total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('approved_rules_and_recalculation');
+  reason:='conflict_or_dispute';
+  if exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id)
+   or exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived)
+   or exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=d.month and id<>d.id)
+   or exists(select 1 from public.service_requests where organization_id=b.organization_id and (category='billing' or statement_id is not null) and status<>'resolved')
+   or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+   or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Release blocked';end if;
+  reason:='earlier_month_unsettled';
+  if exists(select 1 from (select p.first_month as period union select (x.month+interval '1 month')::date from public.monthly_client_statements x where x.binding_id=b.id and x.month>=p.first_month) candidate where candidate.period<j.month and not exists(select 1 from public.monthly_client_statements x where x.binding_id=b.id and x.month=candidate.period)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('no_conflict_dispute_or_gap');
+  reason:='amount_limit';
+  if p.max_minor is not null and total>p.max_minor then raise exception 'Release blocked';end if;
+  select total_cny_minor into previous from public.monthly_client_statements where binding_id=b.id and month<j.month order by month desc limit 1;
+  if p.max_growth_bps is not null and previous is not null and ((previous=0 and total>0) or (previous>0 and abs(total-previous)::numeric*10000>previous::numeric*p.max_growth_bps)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('amount_limits');
+  reason:='insufficient_available_balance';
+  if w.id is null then raise exception 'Release blocked';end if;
+  available:=public.refund_available(w.id);
+  if available<total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('available_prepaid_balance');
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,proof)
+  values(j.id,b.id,d.id,p.revision,'passed',jsonb_build_object('version','automatic-release-v1','checks',proof,'source_id',s.id,'source_sha256',s.report->>'rawSha256','quote_id',q.id,'policy',to_jsonb(p),'calculated',expected,'reference',ref)) returning id into r;
+  reason:='publication_conflict';
+  statement:=public.post_monthly_statement_internal(d.id,
+   (case when p_test_org is not null then '[ACCEPTANCE-TEST-NOT-PAYABLE] ' else '' end)||to_char(j.month,'YYYY-MM')||' 广告投放及执行服务、综合服务费。',q.private_snapshot,r);
+  set constraints public.complete_monthly_statement_posting immediate;
+  return jsonb_build_object('state','published','jobId',j.id,'draftId',d.id,'statementId',statement);
+ exception when others then
+  -- This subtransaction rolls back any partial statement, debit and passed proof before recording the exception.
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,reason,proof)
+  values(j.id,b.id,j.draft_id,p.revision,'blocked',reason,jsonb_build_object('version','automatic-release-v1','completed_checks',proof,'no_publication',true,'no_debit',true)) on conflict(job_id) do nothing;
+  insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'monthly_auto_release_run',j.id,'INSERT',jsonb_build_object('execution','automatic_rules','outcome','manual_required','reason',reason));
+  return jsonb_build_object('state','manual_required','jobId',j.id,'draftId',j.draft_id,'reason',reason);
+ end;
+end $$;
+create or replace function public.get_auto_release_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('source_difference_count',(select count(*) from public.monthly_statement_differences x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=p_binding and public.monthly_difference_unresolved(x.id)),'policy',(select jsonb_build_object('enabled',enabled,'revision',revision,'max_minor',max_minor::text,'max_growth_bps',max_growth_bps,'canada_bps',canada_bps,'china_bps',china_bps,'transfer_bps',transfer_bps) from public.monthly_auto_release_policies where binding_id=p_binding),'runs',(select coalesce(jsonb_agg(t),'[]'::jsonb) from (select r.state,r.reason,r.draft_id,j.month from public.monthly_auto_release_runs r join public.monthly_automation_jobs j on j.id=r.job_id where r.binding_id=p_binding order by r.created_at desc limit 3)t));
+end $$;
+create or replace function public.get_monthly_verification_state(p_binding uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare org uuid;
+begin
+ select organization_id into org from public.ads_reporting_bindings where id=p_binding;
+ if org is null or not public.has_ops_capability('finance.read',org) then raise exception 'Forbidden' using errcode='42501';end if;
+ return jsonb_build_object('monitoring',(select coalesce(jsonb_agg(t),'[]') from (select x.checked_at,x.error_code from public.monthly_statement_rechecks x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=p_binding order by x.checked_at desc nulls last limit 3)t),'jobs',(select coalesce(jsonb_agg(t),'[]') from (select j.id,j.month,j.state,j.error_code,j.available_at,(select count(*) from public.monthly_source_observations o where o.job_id=j.id)::integer as reads from public.monthly_automation_jobs j where binding_id=p_binding order by month desc limit 3)t),'differences',(select coalesce(jsonb_agg(t),'[]') from (select x.id,x.statement_id,s.month,not public.monthly_difference_unresolved(x.id) as resolved,x.original_micros::text,x.observed_micros::text,x.created_at from public.monthly_statement_differences x join public.monthly_client_statements s on s.id=x.statement_id where s.binding_id=p_binding order by x.created_at desc limit 20)t));
+end $$;
+revoke all on function public.monthly_difference_unresolved(uuid),public.prepare_monthly_adjustment(uuid,uuid,text),public.review_monthly_adjustment(uuid,text,text),public.publish_monthly_adjustment(uuid,uuid),public.list_monthly_adjustments(uuid),public.get_client_statement_adjustments(uuid) from public,anon,authenticated,service_role;
+grant execute on function public.prepare_monthly_adjustment(uuid,uuid,text),public.review_monthly_adjustment(uuid,text,text),public.publish_monthly_adjustment(uuid,uuid),public.list_monthly_adjustments(uuid),public.get_client_statement_adjustments(uuid) to authenticated;
+notify pgrst,'reload schema';
+-- END 062_monthly_statement_adjustments.sql
+
+-- START 063_api_monthly_billing_readiness.sql
+-- Preview upgrade after 062: API-consumption billing; invoices are not a prerequisite.
+-- No account authorization, execution flags, balances or published records change.
+
+create function public.monthly_source_window_ready(p_month date,p_timezone text,p_now timestamptz)
+returns boolean language sql stable strict set search_path='' as $$
+ select p_now>=(((p_month+interval '1 month')::timestamp at time zone p_timezone)+interval '12 hours')
+$$;
+revoke all on function public.monthly_source_window_ready(date,text,timestamptz) from public,anon,authenticated,service_role;
+
+create or replace function public.observe_monthly_source(p_job uuid,p_lease uuid,p_report jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;b public.ads_reporting_bindings%rowtype;last public.monthly_source_observations%rowtype;fp text;n integer;closed_at timestamptz;
+begin
+ select * into j from public.monthly_automation_jobs where id=p_job for update;
+ if j.id is null or j.state<>'running' or j.lease_token is distinct from p_lease or j.lease_until<=now() then raise exception 'Lease expired' using errcode='40001';end if;
+ select * into b from public.ads_reporting_bindings where id=j.binding_id;
+ closed_at:=((j.month+interval '1 month')::timestamp at time zone (p_report#>>'{account,timezone}'));
+ if not public.monthly_source_rows_valid(p_report,j.month) or closed_at is null or not public.monthly_source_window_ready(j.month,p_report#>>'{account,timezone}',now()) or p_report#>>'{account,id}' is distinct from b.account_id or p_report#>>'{account,currency_code}' is distinct from 'CAD'
+ or p_report->>'since' is distinct from j.month::text or p_report->>'until' is distinct from (j.month+interval '1 month'-interval '1 day')::date::text
+ or p_report->>'check' is distinct from 'matched' or p_report->>'dailySpendMicros' is distinct from p_report->>'periodSpendMicros' or nullif(p_report->>'periodSpendMicros','') is null
+ or p_report->'missingDates' is distinct from '[]'::jsonb or jsonb_typeof(p_report->'daily') is distinct from 'array' or jsonb_array_length(p_report->'daily')=0 or coalesce(p_report->>'rawSha256','') !~ '^[a-f0-9]{64}$' then raise exception 'Complete closed source required' using errcode='22023';end if;
+ fp:=public.monthly_source_fingerprint(p_report);
+ select * into last from public.monthly_source_observations where job_id=j.id order by id desc limit 1;
+ if last.id is not null and clock_timestamp()<last.observed_at+interval '12 hours' then
+ update public.monthly_automation_jobs set state='retry',attempts=0,available_at=last.observed_at+interval '12 hours',error_code='source_stabilizing',lease_token=null,lease_until=null where id=j.id;
+ return jsonb_build_object('state','awaiting_source','jobId',j.id);end if;
+ insert into public.monthly_source_observations(job_id,fingerprint,raw_sha256,report) values(j.id,fp,p_report->>'rawSha256',p_report);
+ if last.fingerprint=fp and last.observed_at<=clock_timestamp()-interval '12 hours' then
+ update public.monthly_automation_jobs set verified_fingerprint=fp,error_code=null where id=j.id;
+ return jsonb_build_object('state','stable','jobId',j.id);end if;
+ select count(*) into n from public.monthly_source_observations where job_id=j.id;
+ update public.monthly_automation_jobs set state=case when n>=5 then 'failed' else 'retry' end,attempts=case when n>=5 then 5 else 0 end,available_at=clock_timestamp()+interval '12 hours',error_code=case when n>=5 then 'source_not_stable' else 'source_stabilizing' end,verified_fingerprint=null,lease_token=null,lease_until=null,updated_at=now() where id=j.id;
+ return jsonb_build_object('state',case when n>=5 then 'manual_required' else 'awaiting_source' end,'jobId',j.id,'reason',case when n>=5 then 'source_not_stable' else 'source_stabilizing' end);
+end $$;
+
+create or replace function public.claim_monthly_automation(p_account text) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare j public.monthly_automation_jobs%rowtype;bound public.ads_reporting_bindings%rowtype;token uuid:=gen_random_uuid();r jsonb;
+begin
+ -- Grants, rather than forged staff JWTs, authorize the worker.
+ insert into public.monthly_automation_jobs(binding_id,month,settings_revision,agreement,authorized_by)
+ select b.id,date_trunc('month',now() at time zone s.timezone)::date-interval '1 month',c.revision,c.agreement,c.authorized_by
+ from public.monthly_automation_settings c join public.ads_reporting_bindings b on b.id=c.binding_id
+ join public.staff_members a on a.user_id=c.authorized_by and a.active and a.role='admin'
+ join lateral(select timezone from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc limit 1)s on true
+ where c.enabled and b.active and b.account_id=p_account and public.monthly_source_window_ready((date_trunc('month',now() at time zone s.timezone)::date-interval '1 month')::date,s.timezone,now()) and (c.first_month is null or (date_trunc('month',now() at time zone s.timezone)::date-interval '1 month')::date>=c.first_month) on conflict(binding_id,month) do update set state='pending',settings_revision=excluded.settings_revision,agreement=excluded.agreement,authorized_by=excluded.authorized_by,attempts=0,available_at=now(),error_code=null where public.monthly_automation_jobs.state='cancelled';
+ update public.monthly_automation_jobs set state='failed',error_code='attempts_exhausted',lease_token=null,lease_until=null where state='running' and lease_until<now() and attempts>=5;
+ select q.* into j from public.monthly_automation_jobs q join public.monthly_automation_settings c on c.binding_id=q.binding_id and c.enabled and c.revision=q.settings_revision
+ join public.ads_reporting_bindings b on b.id=q.binding_id and b.active and b.account_id=p_account
+ join public.staff_members a on a.user_id=q.authorized_by and a.active and a.role='admin'
+ where public.monthly_source_window_ready(q.month,(select timezone from public.ads_reporting_snapshots where account_id=b.account_id order by created_at desc limit 1),now()) and (c.first_month is null or q.month>=c.first_month) and q.attempts<5 and q.available_at<=now() and (q.state in ('pending','retry') or (q.state='running' and q.lease_until<now()))
+ order by q.month,q.created_at for update of q skip locked limit 1;
+ if not found then return null;end if;
+ update public.monthly_automation_jobs set state='running',attempts=attempts+1,lease_token=token,lease_until=now()+interval '5 minutes',updated_at=now() where id=j.id;
+ select * into bound from public.ads_reporting_bindings where id=j.binding_id;
+ select jsonb_build_object('id',j.id,'bindingId',bound.id,'organizationId',bound.organization_id,'accountId',bound.account_id,'month',to_char(j.month,'YYYY-MM'),'agreement',j.agreement,'leaseToken',token,
+ 'systemRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id is null and effective_month<=j.month order by effective_month desc,revision desc limit 1)x),
+ 'customerRate',(select to_jsonb(x) from (select revision,organization_id,effective_month,canada_bps,china_bps,transfer_bps from public.monthly_pricing_rates where organization_id=bound.organization_id and effective_month<=j.month order by effective_month desc,revision desc limit 1)x)) into r;
+ return r;
+end $$;
+-- END 063_api_monthly_billing_readiness.sql
+
+-- START 064_authorized_preview_billing_accounts.sql
+-- Preview only after 063. Explicit owner-authorized real-source/test-ledger accounts.
+-- No balances, receipts, authorization flags or account bindings are modified on apply.
+
+create function public.preview_billing_test_org(p_org uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.ads_reporting_bindings b where b.organization_id=p_org and b.active and b.account_id in
+ ('adacct_6ae4e89a73fc819f9ea4f671c68c849a','adacct_6b07cca2f6988197b787d60f3cd6b35e'))
+$$;
+revoke all on function public.preview_billing_test_org(uuid) from public,anon;
+grant execute on function public.preview_billing_test_org(uuid) to authenticated,service_role;
+create function public.list_preview_billing_test_companies(p_legacy uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name) order by name),'[]'::jsonb)
+ from public.organizations where (public.preview_billing_test_org(id) or (id=p_legacy and name='财务流程验收企业（虚构）')) and public.has_ops_capability('finance.read',id)
+$$;
+revoke all on function public.list_preview_billing_test_companies(uuid) from public,anon,service_role;
+grant execute on function public.list_preview_billing_test_companies(uuid) to authenticated;
+create function public.open_preview_test_wallet(p_org uuid) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare wallet uuid;receiver uuid;actor uuid:=auth.uid();
+begin
+ if not public.has_ops_capability('finance.prepare',p_org) or not exists(select 1 from public.staff_members where user_id=actor and active and role='admin')
+ or not public.preview_billing_test_org(p_org) then raise exception 'Authorized test organization required' using errcode='42501';end if;
+ select id into receiver from public.collection_accounts where active and account_number='TEST-NOT-PAYABLE-001' and verification_reference='FICTIONAL-TEST-ONLY-001' order by created_at,id limit 1 for share;
+ if receiver is null then raise exception 'Configure a nonpayable test receiver first' using errcode='23514';end if;
+ insert into public.client_wallets(organization_id,currency) values(p_org,'CNY') on conflict(organization_id,currency) do nothing;
+ select id into wallet from public.client_wallets where organization_id=p_org and currency='CNY' for update;
+ if exists(select 1 from public.wallet_collection_accounts where wallet_id=wallet and collection_account_id<>receiver) then raise exception 'Existing receiving assignment requires manual investigation' using errcode='40001';end if;
+ insert into public.wallet_collection_accounts(wallet_id,collection_account_id,agreement_reference,assigned_by)
+ values(wallet,receiver,'FICTIONAL-TEST-AGREEMENT',actor) on conflict(wallet_id) do nothing;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes)
+ values(actor,'preview_test_wallet',wallet,'INSERT',jsonb_build_object('organization_id',p_org,'test_only',true,'no_credit',true));
+ return wallet;
+end $$;
+revoke all on function public.open_preview_test_wallet(uuid) from public,anon,service_role;
+grant execute on function public.open_preview_test_wallet(uuid) to authenticated;
+
+create or replace function public.publish_monthly_adjustment(p_draft uuid,p_test_org uuid) returns uuid language plpgsql security definer set search_path='' as $$
+declare a public.monthly_adjustment_drafts%rowtype;s public.monthly_client_statements%rowtype;x public.monthly_statement_differences%rowtype;prior bigint;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Forbidden' using errcode='42501';end if;
+ select * into a from public.monthly_adjustment_drafts where id=p_draft;
+ select * into s from public.monthly_client_statements where id=a.statement_id;
+ perform 1 from public.client_wallets where id=s.wallet_id for update;
+ select * into s from public.monthly_client_statements where id=a.statement_id for update;
+ select * into a from public.monthly_adjustment_drafts where id=p_draft for update;
+ if a.id is null then raise exception 'Adjustment unavailable' using errcode='22023';end if;
+ if exists(select 1 from public.monthly_adjustment_publications where draft_id=a.id) then return a.id;end if;
+ if p_test_org is not null and (not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）') or (s.organization_id<>p_test_org and not public.preview_billing_test_org(s.organization_id))) then raise exception 'Test scope required' using errcode='42501';end if;
+ if not exists(select 1 from public.monthly_adjustment_reviews where draft_id=a.id and decision='approved' and reviewed_by<>a.prepared_by) then raise exception 'Independent approval required' using errcode='23514';end if;
+ select * into x from public.monthly_statement_differences where id=a.difference_id;
+ if not public.monthly_difference_unresolved(x.id) or exists(select 1 from public.monthly_statement_differences where statement_id=s.id and created_at>x.created_at) then raise exception 'Difference resolved or superseded' using errcode='40001';end if;
+ select coalesce(sum(z.amount_minor),0)::bigint into prior from public.monthly_adjustment_drafts z join public.monthly_adjustment_publications p on p.draft_id=z.id where z.statement_id=s.id;
+ if prior<>a.prior_adjustment_minor or a.target_minor<>s.total_cny_minor+prior+a.amount_minor then raise exception 'Prior adjustments changed; prepare again' using errcode='40001';end if;
+ if a.amount_minor>0 and public.refund_available(s.wallet_id)<a.amount_minor then raise exception 'Insufficient available balance' using errcode='22023';end if;
+ insert into public.monthly_adjustment_publications(draft_id,published_by) values(a.id,auth.uid());
+ if a.amount_minor<>0 then insert into public.wallet_entries(wallet_id,organization_id,currency,kind,amount_minor,description,source_reference) values(s.wallet_id,s.organization_id,'CNY','adjustment',-a.amount_minor,to_char(s.month,'YYYY-MM')||' 月度账单调整 / Statement adjustment','monthly-adjustment:'||a.id::text);end if;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'monthly_adjustment_publication',a.id,'INSERT',jsonb_build_object('statement_id',s.id,'amount_minor',a.amount_minor::text,'original_unchanged',true));return a.id;
+end $$;
+
+create or replace function public.release_automatic_month(p_account text,p_test_org uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare b public.ads_reporting_bindings%rowtype;p public.monthly_auto_release_policies%rowtype;c public.monthly_automation_settings%rowtype;
+ j public.monthly_automation_jobs%rowtype;d public.monthly_settlement_drafts%rowtype;q public.agency_quote_snapshots%rowtype;s public.ads_reporting_snapshots%rowtype;
+ w public.client_wallets%rowtype;r uuid;statement uuid;reason text:='storage_error';proof jsonb:='[]'::jsonb;expected jsonb;ref jsonb;effective jsonb;
+ cad bigint;ca bigint;upcad bigint;adcny bigint;upcny bigint;cn bigint;cost bigint;total bigint;previous bigint;available numeric;rate numeric;end_date date;key text;
+begin
+ select * into b from public.ads_reporting_bindings where account_id=p_account;
+ if b.id is null then return jsonb_build_object('state','idle');end if;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id;
+ if p.binding_id is null or not p.enabled then return jsonb_build_object('state','disabled');end if;
+ select * into j from public.monthly_automation_jobs x where x.binding_id=b.id and x.state='prepared' and not exists(select 1 from public.monthly_auto_release_runs v where v.job_id=x.id) order by x.month,x.created_at limit 1;
+ if j.id is null then return jsonb_build_object('state','idle');end if;
+ -- Wallet first, then binding/settings/policy: manual publication and refunds use the same money lock.
+ select * into w from public.client_wallets where organization_id=b.organization_id and currency='CNY' for update;
+ perform 1 from public.ads_reporting_bindings where id=b.id for share;
+ select * into b from public.ads_reporting_bindings where id=b.id;
+ select * into c from public.monthly_automation_settings where binding_id=b.id for share;
+ select * into p from public.monthly_auto_release_policies where binding_id=b.id for share;
+ select * into j from public.monthly_automation_jobs where id=j.id for update;
+ if exists(select 1 from public.monthly_auto_release_runs where job_id=j.id) then return jsonb_build_object('state','idle');end if;
+ begin
+  reason:='authorization_changed';
+  if b.id is null or c.binding_id is null or p.binding_id is null or not b.active or not c.enabled or not p.enabled or c.first_month is distinct from p.first_month or c.revision<>p.settings_revision or j.settings_revision<>c.revision or j.state<>'prepared'
+   or j.created_at<p.authorized_at or j.month<p.first_month
+   or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin')
+   or not exists(select 1 from public.staff_members where user_id=j.authorized_by and active and role='admin') then raise exception 'Release blocked';end if;
+  reason:='test_scope';
+  if p_test_org is not null and (not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）') or (b.organization_id<>p_test_org and not public.preview_billing_test_org(b.organization_id))) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('authorization');
+  select * into d from public.monthly_settlement_drafts where id=j.draft_id for update;
+  select * into q from public.agency_quote_snapshots where id=d.quote_id for update;
+  select * into s from public.ads_reporting_snapshots where id=d.snapshot_id;
+  reason:='scope_or_source';end_date:=(j.month+interval '1 month'-interval '1 day')::date;
+  if d.id is null or d.binding_id<>b.id or d.organization_id<>b.organization_id or d.month<>j.month or d.quote_id<>j.quote_id or d.snapshot_id<>j.source_id
+   or q.organization_id<>b.organization_id or q.period<>j.month or q.id is null or s.id is null or s.timezone is null or s.account_id<>p_account or s.currency<>'CAD' or s.since<>j.month or s.until<>end_date
+   or end_date>=(now() at time zone s.timezone)::date
+   or q.private_snapshot#>>'{automation,sourceId}' is distinct from s.id::text or q.private_snapshot#>>'{automation,bindingId}' is distinct from b.id::text
+   or q.private_snapshot#>>'{automation,agreement}' is distinct from j.agreement then raise exception 'Release blocked';end if;
+  effective:=public.resolve_ads_month(s.id);
+  if effective->>'ready' is distinct from 'true' or coalesce(effective->>'coverage_kind','') not in ('complete_rows','aggregate_verified')
+   or s.check_status<>'matched' or s.period_spend_micros is null or s.period_spend_micros<>s.daily_spend_micros
+   or exists(select 1 from public.ads_reporting_snapshots newer where newer.account_id=p_account and newer.since=j.month and newer.until=end_date and newer.id<>s.id and newer.created_at>=s.created_at) then raise exception 'Release blocked';end if;
+  reason:='source_verification_required';
+  if j.verified_fingerprint is null or j.verified_fingerprint is distinct from public.monthly_source_fingerprint(s.report) then raise exception 'Release blocked';end if;
+  reason:='posted_source_changed';
+  if exists(select 1 from public.monthly_statement_differences x join public.monthly_client_statements y on y.id=x.statement_id where y.binding_id=b.id and public.monthly_difference_unresolved(x.id)) then raise exception 'Release blocked';end if;
+  reason:='reference_invalid';ref:=q.private_snapshot->'referenceProof';
+  if coalesce(ref->>'date','') !~ '^\d{4}-\d{2}-\d{2}$' or nullif(ref->>'fetchedAt','') is null or ref->>'source' is distinct from 'Bank of Canada' or ref->>'series' is distinct from 'FXCNYCAD' or ref->>'policy' is distinct from 'month_end_last_published'
+   or ref->>'billingMonth' is distinct from to_char(j.month,'YYYY-MM') or ref->>'rate' is distinct from q.private_snapshot->>'rate'
+   or ref->>'date' is distinct from q.private_snapshot->>'referenceDate' or ref->>'sourceUrl' is distinct from ('https://www.bankofcanada.ca/valet/observations/FXCNYCAD/json?start_date='||j.month::text||'&end_date='||end_date::text)
+   or ((ref->>'fetchedAt')::timestamptz at time zone 'America/Toronto')::date<=end_date or (ref->>'date')::date<j.month or (ref->>'date')::date>end_date or end_date-(ref->>'date')::date>7
+   or coalesce(ref->>'rate','') !~ '^[0-9]{1,4}\.[0-9]{8}$' or (ref->>'rate')::numeric<=0
+   or coalesce(ref->>'originalCnyCad','') !~ '^[0-9]{1,4}(\.[0-9]{1,12})?$' or (ref->>'originalCnyCad')::numeric<=0
+   or round(1/(ref->>'originalCnyCad')::numeric,8)<>(ref->>'rate')::numeric or (ref->>'fetchedAt')::timestamptz>now()+interval '5 minutes' then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('source_and_reference');
+  reason:='rates_changed';
+  lock table public.monthly_pricing_rates in share mode;
+  expected:=public.auto_release_effective_rates(b.organization_id,j.month);
+  if (expected->>'canada_bps')::integer is distinct from p.canada_bps or (expected->>'china_bps')::integer is distinct from p.china_bps or (expected->>'transfer_bps')::integer is distinct from p.transfer_bps then raise exception 'Release blocked';end if;
+  reason:='rules_or_calculation';rate:=(ref->>'rate')::numeric;cad:=round(s.period_spend_micros/10000,0)::bigint;
+  if q.private_snapshot->>'calculationVersion' is distinct from 'two-agency-v1' or q.private_snapshot->>'rateMode' is distinct from 'automatic'
+   or q.private_snapshot->'canadaRule' is distinct from jsonb_build_object('mode','percentage','basis','platform_ad_spend','basisPoints',p.canada_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'chinaRule' is distinct from jsonb_build_object('mode','percentage','basis','upstream_total','basisPoints',p.china_bps,'fixedMinor','0','minimumMinor','0','waiveWhenZero',true)
+   or q.private_snapshot->'transferRule' is distinct from jsonb_build_object('mode','markup','basisPoints',p.transfer_bps,'fixedMinor','0','bearer','customer','includedInRate',false) then raise exception 'Release blocked';end if;
+  ca:=round(cad::numeric*p.canada_bps/10000,0)::bigint;upcad:=cad+ca;adcny:=round(cad*rate,0)::bigint;upcny:=round(upcad*rate,0)::bigint;
+  cn:=round(upcny::numeric*p.china_bps/10000,0)::bigint;cost:=round(upcny::numeric*p.transfer_bps/10000,0)::bigint;total:=upcny+cn+cost;
+  expected:=jsonb_build_object('sourceCadMinor',cad::text,'canadaFeeCadMinor',ca::text,'upstreamCadMinor',upcad::text,'adCnyMinor',adcny::text,'canadaFeeCnyMinor',(upcny-adcny)::text,'upstreamCnyMinor',upcny::text,'chinaFeeCnyMinor',cn::text,'totalCnyMinor',(upcny+cn)::text,'costMinor',cost::text,'customerCostMinor',cost::text,'agencyCostMinor','0','finalMinor',total::text);
+  for key in select jsonb_object_keys(expected) loop if q.private_snapshot->key is distinct from expected->key then raise exception 'Release blocked';end if;end loop;
+  if d.source_cad_minor<>cad or d.total_cny_minor<>total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('approved_rules_and_recalculation');
+  reason:='conflict_or_dispute';
+  if exists(select 1 from public.monthly_settlement_reviews where draft_id=d.id)
+   or exists(select 1 from public.agency_quote_lifecycle where quote_id=q.id and archived)
+   or exists(select 1 from public.monthly_settlement_drafts where binding_id=b.id and month=d.month and id<>d.id)
+   or exists(select 1 from public.service_requests where organization_id=b.organization_id and (category='billing' or statement_id is not null) and status<>'resolved')
+   or exists(select 1 from public.monthly_client_statements where binding_id=b.id and month=d.month)
+   or exists(select 1 from public.monthly_ad_reports where ad_account_id=b.ad_account_id and month=d.month and published_at is not null) then raise exception 'Release blocked';end if;
+  reason:='earlier_month_unsettled';
+  if exists(select 1 from (select p.first_month as period union select (x.month+interval '1 month')::date from public.monthly_client_statements x where x.binding_id=b.id and x.month>=p.first_month) candidate where candidate.period<j.month and not exists(select 1 from public.monthly_client_statements x where x.binding_id=b.id and x.month=candidate.period)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('no_conflict_dispute_or_gap');
+  reason:='amount_limit';
+  if p.max_minor is not null and total>p.max_minor then raise exception 'Release blocked';end if;
+  select total_cny_minor into previous from public.monthly_client_statements where binding_id=b.id and month<j.month order by month desc limit 1;
+  if p.max_growth_bps is not null and previous is not null and ((previous=0 and total>0) or (previous>0 and abs(total-previous)::numeric*10000>previous::numeric*p.max_growth_bps)) then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('amount_limits');
+  reason:='insufficient_available_balance';
+  if w.id is null then raise exception 'Release blocked';end if;
+  available:=public.refund_available(w.id);
+  if available<total then raise exception 'Release blocked';end if;
+  proof:=proof||jsonb_build_array('available_prepaid_balance');
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,proof)
+  values(j.id,b.id,d.id,p.revision,'passed',jsonb_build_object('version','automatic-release-v1','checks',proof,'source_id',s.id,'source_sha256',s.report->>'rawSha256','quote_id',q.id,'policy',to_jsonb(p),'calculated',expected,'reference',ref)) returning id into r;
+  reason:='publication_conflict';
+  statement:=public.post_monthly_statement_internal(d.id,
+   (case when p_test_org is not null then '[ACCEPTANCE-TEST-NOT-PAYABLE] ' else '' end)||to_char(j.month,'YYYY-MM')||' 广告投放及执行服务、综合服务费。',q.private_snapshot,r);
+  set constraints public.complete_monthly_statement_posting immediate;
+  return jsonb_build_object('state','published','jobId',j.id,'draftId',d.id,'statementId',statement);
+ exception when others then
+  -- This subtransaction rolls back any partial statement, debit and passed proof before recording the exception.
+  insert into public.monthly_auto_release_runs(job_id,binding_id,draft_id,policy_revision,state,reason,proof)
+  values(j.id,b.id,j.draft_id,p.revision,'blocked',reason,jsonb_build_object('version','automatic-release-v1','completed_checks',proof,'no_publication',true,'no_debit',true)) on conflict(job_id) do nothing;
+  insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'monthly_auto_release_run',j.id,'INSERT',jsonb_build_object('execution','automatic_rules','outcome','manual_required','reason',reason));
+  return jsonb_build_object('state','manual_required','jobId',j.id,'draftId',j.draft_id,'reason',reason);
+ end;
+end $$;
+notify pgrst,'reload schema';
+-- END 064_authorized_preview_billing_accounts.sql
+
+-- START 065_partner_automatic_settlement.sql
+-- Preview worker only. Authorizes calculation/approval, never transfers or verifies payment.
+
+alter table public.partner_commissions add column approval_mode text not null default 'manual' check(approval_mode in ('manual','automatic_rules'));
+alter table public.partner_commissions add column automation_proof jsonb;
+alter table public.partner_commissions alter column prepared_by drop not null;
+alter table public.partner_commissions add constraint commission_actor_mode check((approval_mode='manual' and prepared_by is not null) or (approval_mode='automatic_rules' and prepared_by is null and reviewed_by is null and automation_proof is not null));
+alter table public.partner_settlements add column approval_mode text not null default 'manual' check(approval_mode in ('manual','automatic_rules'));
+alter table public.partner_settlements add column automation_proof jsonb;
+alter table public.partner_settlements alter column prepared_by drop not null;
+alter table public.partner_settlements add constraint settlement_actor_mode check((approval_mode='manual' and prepared_by is not null) or (approval_mode='automatic_rules' and prepared_by is null and reviewed_by is null and approved_by is null and automation_proof is not null));
+create table public.partner_automation_policies(
+ agent_id uuid primary key references public.partner_agents(id),enabled boolean not null,revision integer not null,
+ first_month date not null check(extract(day from first_month)=1),commission_limit bigint check(commission_limit>0 and commission_limit<=9999999999),settlement_limit bigint check(settlement_limit>0 and settlement_limit<=9999999999),
+ agreement text not null check(char_length(btrim(agreement)) between 3 and 1000),authorization_snapshot jsonb not null,authorized_by uuid not null references auth.users(id),authorized_at timestamptz not null default clock_timestamp()
+);
+create table public.partner_automation_status(
+ agent_id uuid primary key references public.partner_agents(id),state text not null check(state in ('idle','approved','manual_required','disabled')),reason text,
+ checked_at timestamptz not null default clock_timestamp(),commission_count integer not null default 0,settlement_id uuid references public.partner_settlements(id)
+);
+create table public.partner_automation_authorizations(
+ id uuid primary key default gen_random_uuid(),agent_id uuid not null references public.partner_agents(id),revision integer not null,snapshot jsonb not null,actor_id uuid not null references auth.users(id),created_at timestamptz not null default clock_timestamp(),unique(agent_id,revision)
+);
+create trigger immutable_partner_auto_authorization before update or delete on public.partner_automation_authorizations for each row execute function public.lock_posted_money();
+alter table public.partner_automation_policies enable row level security;
+alter table public.partner_automation_status enable row level security;
+alter table public.partner_automation_authorizations enable row level security;
+revoke all on public.partner_automation_policies,public.partner_automation_status,public.partner_automation_authorizations from public,anon,authenticated;
+create function public.partner_automation_snapshot(p_agent uuid) returns jsonb language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('agent',to_jsonb(a),'assignments',coalesce((select jsonb_agg(to_jsonb(x) order by x.id) from public.partner_assignments x where x.agent_id=a.id),'[]'::jsonb)) from public.partner_agents a where a.id=p_agent
+$$;
+revoke all on function public.partner_automation_snapshot(uuid) from public,anon,authenticated,service_role;
+create function public.configure_partner_automation(p_agent uuid,p_enabled boolean,p_first_month date,p_commission_limit bigint,p_settlement_limit bigint,p_revision integer,p_agreement text) returns integer language plpgsql security definer set search_path='' as $$
+declare a public.partner_agents%rowtype;r integer;snapshot jsonb;
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Administrator MFA required' using errcode='42501';end if;
+ perform pg_advisory_xact_lock(hashtextextended('partner-automation',0));
+ select * into a from public.partner_agents where id=p_agent for update;
+ if not found or p_enabled is null or p_first_month is null or extract(day from p_first_month)<>1 or p_agreement is null or char_length(btrim(p_agreement)) not between 3 and 1000 then raise exception 'Invalid authorization' using errcode='22023';end if;
+ if p_enabled and (not a.active or not exists(select 1 from public.partner_assignments where agent_id=a.id) or not exists(select 1 from auth.users u where u.id=a.user_id and lower(to_jsonb(u)->>'email')=a.expected_email and nullif(to_jsonb(u)->>'email_confirmed_at','') is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now()))) then raise exception 'Active verified agent and assignments required' using errcode='22023';end if;
+ select revision into r from public.partner_automation_policies where agent_id=p_agent;
+ if coalesce(r,0) is distinct from p_revision then raise exception 'Authorization changed' using errcode='40001';end if;
+ r:=coalesce(r,0)+1;snapshot:=public.partner_automation_snapshot(p_agent);
+ insert into public.partner_automation_policies(agent_id,enabled,revision,first_month,commission_limit,settlement_limit,agreement,authorization_snapshot,authorized_by) values(p_agent,p_enabled,r,p_first_month,p_commission_limit,p_settlement_limit,btrim(p_agreement),snapshot,auth.uid())
+ on conflict(agent_id) do update set enabled=excluded.enabled,revision=excluded.revision,first_month=excluded.first_month,commission_limit=excluded.commission_limit,settlement_limit=excluded.settlement_limit,agreement=excluded.agreement,authorization_snapshot=excluded.authorization_snapshot,authorized_by=excluded.authorized_by,authorized_at=clock_timestamp();
+ insert into public.partner_automation_authorizations(agent_id,revision,snapshot,actor_id) select agent_id,r,to_jsonb(p),auth.uid() from public.partner_automation_policies p where agent_id=p_agent;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'partner_automation_policy',p_agent,'UPDATE',jsonb_build_object('revision',r,'enabled',p_enabled,'payment_automation',false));return r;
+end $$;
+revoke all on function public.configure_partner_automation(uuid,boolean,date,bigint,bigint,integer,text) from public,anon,service_role;
+grant execute on function public.configure_partner_automation(uuid,boolean,date,bigint,bigint,integer,text) to authenticated;
+-- Serialize existing manual partner actions with automation; all previous checks stay in the core.
+alter function public.partner_finance_action(text,uuid,jsonb) rename to partner_finance_action_manual_core;
+revoke all on function public.partner_finance_action_manual_core(text,uuid,jsonb) from public,anon,authenticated,service_role;
+create function public.partner_finance_action(p_action text,p_request uuid,p_data jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
+begin
+ perform pg_advisory_xact_lock(hashtextextended('partner-automation',0));
+ if p_action='payment_record' and p_data->>'kind'='commission' and exists(select 1 from public.partner_settlements where id=(p_data->>'id')::uuid and approval_mode='automatic_rules') then
+  if not public.has_ops_capability('finance.prepare') then raise exception 'Forbidden' using errcode='42501';end if;
+  perform 1 from public.client_wallets w where w.organization_id in(select c.organization_id from public.partner_commissions c where c.settlement_id=(p_data->>'id')::uuid) order by w.id for update;
+  if exists(select 1 from public.partner_settlements b join public.partner_automation_policies p on p.agent_id=b.agent_id join public.partner_agents a on a.id=b.agent_id where b.id=(p_data->>'id')::uuid and (not a.active or public.partner_automation_snapshot(a.id) is distinct from p.authorization_snapshot))
+   or exists(select 1 from public.partner_commissions c where c.settlement_id=(p_data->>'id')::uuid and (exists(select 1 from public.monthly_statement_differences where statement_id=c.statement_id) or exists(select 1 from public.monthly_adjustment_drafts where statement_id=c.statement_id) or exists(select 1 from public.monthly_statement_rechecks where statement_id=c.statement_id and error_code is not null) or exists(select 1 from public.service_requests where organization_id=c.organization_id and (category='billing' or statement_id is not null) and status<>'resolved'))) then raise exception 'Automatic settlement needs manual exception review' using errcode='22023';end if;
+ end if;
+ return public.partner_finance_action_manual_core(p_action,p_request,p_data);
+end $$;
+revoke all on function public.partner_finance_action(text,uuid,jsonb) from public,anon,service_role;
+grant execute on function public.partner_finance_action(text,uuid,jsonb) to authenticated;
+create function public.run_partner_automation(p_test_org uuid) returns jsonb language plpgsql security definer set search_path='' as $$
+declare p public.partner_automation_policies%rowtype;a public.partner_agents%rowtype;s public.monthly_client_statements%rowtype;x public.partner_assignments%rowtype;c public.partner_commissions%rowtype;
+ aid uuid;org uuid;sid uuid;ids uuid[];amount bigint;base bigint;total bigint;n integer:=0;reason text;outcome text:='idle';v_period date:=(date_trunc('month',now() at time zone 'Asia/Shanghai')-interval '1 month')::date;proof jsonb;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('partner-automation',0));
+ if p_test_org is null or not exists(select 1 from public.organizations where id=p_test_org and name='财务流程验收企业（虚构）') then raise exception 'Preview test scope required' using errcode='42501';end if;
+ -- Fair bounded work: one enabled agent per tick, oldest checked first.
+ select q.* into p from public.partner_automation_policies q left join public.partner_automation_status z on z.agent_id=q.agent_id where q.enabled order by z.checked_at nulls first,q.agent_id limit 1 for update of q;
+ if p.agent_id is null then return jsonb_build_object('state','disabled');end if;aid:=p.agent_id;
+ begin
+  reason:='authorization_changed';
+  select * into a from public.partner_agents where id=aid for update;
+  perform 1 from public.staff_members where user_id=p.authorized_by for share;
+  perform 1 from auth.users where id in(p.authorized_by,a.user_id) order by id for share;
+  if not a.active or public.partner_automation_snapshot(aid) is distinct from p.authorization_snapshot or not exists(select 1 from public.staff_members where user_id=p.authorized_by and active and role='admin') or not exists(select 1 from auth.users u where u.id=p.authorized_by and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())) or not exists(select 1 from auth.users u where u.id=a.user_id and lower(to_jsonb(u)->>'email')=a.expected_email and nullif(to_jsonb(u)->>'email_confirmed_at','') is not null and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now())) then raise exception 'Blocked';end if;
+  -- Follow the same wallet locks as refunds, billing publication and source dispute changes.
+  perform 1 from public.client_wallets w where w.organization_id in(select organization_id from public.partner_assignments where agent_id=aid) order by w.id for update;
+  reason:='test_scope';
+  if exists(select 1 from public.partner_assignments q where q.agent_id=aid and q.organization_id<>p_test_org and not public.preview_billing_test_org(q.organization_id)) then raise exception 'Blocked';end if;
+  proof:=jsonb_build_object('execution','automatic_rules','policy_revision',p.revision,'authorization_at',p.authorized_at,'test_only',true,'no_payment',true);
+  for s in select st.* from public.monthly_client_statements st join public.partner_assignments q on q.organization_id=st.organization_id and st.month>=q.valid_from and (q.valid_until is null or st.month<q.valid_until) where q.agent_id=aid and st.month>=p.first_month and st.month<=v_period and st.published_at>=p.authorized_at and floor(((case when q.basis='service' then st.service_cny_minor else st.total_cny_minor end)::numeric*q.rate_bps+5000)/10000)>0 and not exists(select 1 from public.partner_commissions k where k.statement_id=st.id) order by st.published_at,st.id limit 25 loop
+   reason:='statement_test_label';if s.summary_zh not like '[ACCEPTANCE-TEST-NOT-PAYABLE]%' then raise exception 'Blocked';end if;
+   reason:='refund_or_billing_dispute';
+   if public.partner_org_refund_hold(s.organization_id) or exists(select 1 from public.service_requests where organization_id=s.organization_id and (category='billing' or statement_id is not null) and status<>'resolved') then raise exception 'Blocked';end if;
+   reason:='source_difference_or_adjustment';
+   if exists(select 1 from public.monthly_statement_differences where statement_id=s.id) or exists(select 1 from public.monthly_adjustment_drafts where statement_id=s.id) or exists(select 1 from public.monthly_statement_rechecks where statement_id=s.id and error_code is not null) then raise exception 'Blocked';end if;
+   reason:='receipt_support';
+   if not exists(select 1 from public.bank_receipts where wallet_id=s.wallet_id and status='credited') or coalesce((select sum(amount_minor) from public.bank_receipts where wallet_id=s.wallet_id and status='credited'),0)-coalesce((select sum(gross_minor) from public.balance_refunds where wallet_id=s.wallet_id and status='paid'),0)<(select coalesce(sum(total_cny_minor),0) from public.monthly_client_statements where wallet_id=s.wallet_id and published_at<=s.published_at) then raise exception 'Blocked';end if;
+   select * into strict x from public.partner_assignments where agent_id=aid and organization_id=s.organization_id and s.month>=valid_from and (valid_until is null or s.month<valid_until);
+   base:=case when x.basis='service' then s.service_cny_minor else s.total_cny_minor end;amount:=floor((base::numeric*x.rate_bps+5000)/10000)::bigint;
+   if amount=0 then continue;end if;
+   reason:='commission_limit';if amount<0 or amount>9999999999 or (p.commission_limit is not null and amount>p.commission_limit) then raise exception 'Blocked';end if;
+   insert into public.partner_commissions(agent_id,assignment_id,organization_id,statement_id,period,kind,base_minor,rate_bps,amount_minor,basis,available_on,evidence,status,prepared_by,approval_mode,automation_proof,review_note) values(aid,x.id,s.organization_id,s.id,s.month,'earned',base,x.rate_bps,amount,x.basis,greatest((s.published_at at time zone 'Asia/Shanghai')::date,s.month)+x.wait_days,'[ACCEPTANCE-TEST-NOT-PAYABLE] 系统规则核算；不代表已付款','approved',null,'automatic_rules',proof||jsonb_build_object('assignment',to_jsonb(x),'statement_id',s.id,'base_minor',base::text,'amount_minor',amount::text),'系统规则批准；无人工复核身份');n:=n+1;
+  end loop;
+  reason:='manual_commission_or_adjustment';
+  if exists(select 1 from public.partner_commissions where agent_id=aid and settlement_id is null and (status='pending' or (status='approved' and approval_mode<>'automatic_rules'))) then raise exception 'Blocked';end if;
+  -- One automatic settlement for each closed Beijing calendar month; late arrivals carry forward.
+  if not exists(select 1 from public.partner_settlements where agent_id=aid and period=v_period and status<>'rejected') then
+   select array_agg(k.id order by k.id),coalesce(sum(k.amount_minor),0) into ids,total from public.partner_commissions k where k.agent_id=aid and k.status='approved' and k.settlement_id is null and k.approval_mode='automatic_rules' and k.period<=v_period and k.available_on<=(now() at time zone 'Asia/Shanghai')::date;
+   if total>0 then
+    for c in select * from public.partner_commissions where id=any(ids) for update loop
+     reason:='refund_or_billing_dispute';if public.partner_org_refund_hold(c.organization_id) or exists(select 1 from public.service_requests where organization_id=c.organization_id and (category='billing' or statement_id is not null) and status<>'resolved') then raise exception 'Blocked';end if;
+     reason:='source_difference_or_adjustment';if exists(select 1 from public.monthly_statement_differences where statement_id=c.statement_id) or exists(select 1 from public.monthly_adjustment_drafts where statement_id=c.statement_id) or exists(select 1 from public.monthly_statement_rechecks where statement_id=c.statement_id and error_code is not null) then raise exception 'Blocked';end if;
+    end loop;
+    reason:='settlement_limit';if total>9999999999 or (p.settlement_limit is not null and total>p.settlement_limit) then raise exception 'Blocked';end if;
+    insert into public.partner_settlements(agent_id,period,total_minor,status,prepared_by,approval_mode,automation_proof,review_note) values(aid,v_period,total,'approved',null,'automatic_rules',proof||jsonb_build_object('commission_ids',to_jsonb(ids),'total_minor',total::text),'系统规则批准；待线下付款，不代表已付款') returning id into sid;
+    insert into public.partner_settlement_items select sid,id,amount_minor from public.partner_commissions where id=any(ids);
+    update public.partner_commissions set settlement_id=sid where id=any(ids);
+   end if;
+  end if;
+  outcome:=case when n>0 or sid is not null then 'approved' else 'idle' end;reason:=null;
+ exception when others then outcome:='manual_required';n:=0;sid:=null;end;
+ insert into public.partner_automation_status(agent_id,state,reason,commission_count,settlement_id) values(aid,outcome,reason,n,sid) on conflict(agent_id) do update set state=excluded.state,reason=excluded.reason,checked_at=clock_timestamp(),commission_count=excluded.commission_count,settlement_id=excluded.settlement_id;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(null,'partner_automation',aid,'INSERT',jsonb_build_object('execution','automatic_rules','state',outcome,'reason',reason,'commission_count',n,'settlement_id',sid,'policy_revision',p.revision,'no_payment',true));
+ return jsonb_build_object('state',outcome,'agentId',aid,'reason',reason,'commissionCount',n,'settlementId',sid);
+end $$;
+revoke all on function public.run_partner_automation(uuid) from public,anon,authenticated;
+grant execute on function public.run_partner_automation(uuid) to service_role;
+create function public.read_partner_automation() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare aid uuid;
+begin
+ if not public.has_ops_capability('finance.read') then aid:=(public.require_partner_agent(false)).id;end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('agentId',a.id,'label',a.label,'policy',case when public.has_staff_access(array['admin']::text[]) then to_jsonb(p)-'authorization_snapshot' else jsonb_build_object('enabled',coalesce(p.enabled,false)) end,'status',to_jsonb(s))) from public.partner_agents a left join public.partner_automation_policies p on p.agent_id=a.id left join public.partner_automation_status s on s.agent_id=a.id where aid is null or a.id=aid),'[]'::jsonb);
+end $$;
+revoke all on function public.read_partner_automation() from public,anon,service_role;
+grant execute on function public.read_partner_automation() to authenticated;
+-- Surface exceptions in the existing staff home task list; no email or payment notification.
+alter function public.get_home_attention() rename to get_home_attention_before_partner_automation;
+revoke all on function public.get_home_attention_before_partner_automation() from public,anon,authenticated,service_role;
+create function public.get_home_attention() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare result jsonb;n integer;oldest timestamptz;items jsonb;
+begin
+ result:=public.get_home_attention_before_partner_automation();
+ if result->>'role'='staff' and public.has_ops_capability('finance.read') then
+  select count(*),min(s.checked_at) into n,oldest from public.partner_automation_status s join public.partner_automation_policies p using(agent_id) where p.enabled and s.state='manual_required';
+  if n>0 then
+   items:=jsonb_build_array(jsonb_build_object('key','partner_auto_exception','bucket','attention','count',n,'oldest',oldest,'org',null,'company',null))||coalesce(result->'items','[]'::jsonb);
+   select jsonb_agg(value order by ordinality) into items from (select value,ordinality from jsonb_array_elements(items) with ordinality limit 200)x;
+   result:=jsonb_set(jsonb_set(result,'{items}',items),'{totalGroups}',to_jsonb((result->>'totalGroups')::integer+1));
+  end if;
+ end if;return result;
+end $$;
+revoke all on function public.get_home_attention() from public,anon,service_role;
+grant execute on function public.get_home_attention() to authenticated;
+-- System-generated records have no human preparer; retain the boolean UI contract.
+do $$declare definition text;begin
+ select pg_get_functiondef('public.read_partner_workspace(text)'::regprocedure) into definition;
+ definition:=replace(definition,'x.prepared_by=auth.uid() prepared_by_me','coalesce(x.prepared_by=auth.uid(),false) prepared_by_me');
+ execute definition;
+end $$;
+notify pgrst,'reload schema';
+-- END 065_partner_automatic_settlement.sql
+
+-- START 066_unified_account_provisioning.sql
+-- Unified account entry UI; existing identities and grants are not migrated.
+
+create table public.internal_account_profiles(user_id uuid primary key references public.staff_members(user_id),label text not null check(char_length(btrim(label)) between 3 and 80),revision integer not null default 1,changed_by uuid not null references auth.users(id),note text not null check(char_length(btrim(note)) between 3 and 1000),changed_at timestamptz not null default clock_timestamp());
+alter table public.internal_account_profiles enable row level security;
+revoke all on public.internal_account_profiles from public,anon,authenticated,service_role;
+create function public.provision_internal_account(p_user uuid,p_email text,p_label text,p_position text,p_note text,p_admin_confirm boolean) returns integer language plpgsql security definer set search_path='' as $$
+declare u jsonb;unit text;position text;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('internal-account-administration',0));
+ if not public.has_staff_access(array['admin']::text[]) or p_user=auth.uid() then raise exception 'Administrator MFA required; no self change' using errcode='42501';end if;
+ if p_position is null or p_position not in ('admin','finance_preparer','finance_reviewer','ad_operations') or p_label is null or char_length(btrim(p_label)) not between 3 and 80 or p_note is null or char_length(btrim(p_note)) not between 3 and 1000 then raise exception 'Invalid staff configuration' using errcode='22023';end if;
+ if p_position='admin' and p_admin_confirm is distinct from true then raise exception 'Explicit administrator confirmation required' using errcode='42501';end if;
+ perform pg_advisory_xact_lock(hashtextextended('live-access:'||p_user::text,0));
+ select to_jsonb(x) into u from auth.users x where x.id=p_user for update;
+ if u is null or p_email is null or lower(u->>'email') is distinct from lower(btrim(p_email)) or nullif(u->>'email_confirmed_at','') is null or nullif(u->>'deleted_at','') is not null or (nullif(u->>'banned_until','')::timestamptz>now()) then raise exception 'Verified active Auth identity required' using errcode='22023';end if;
+ if exists(select 1 from public.staff_members where user_id=p_user) or exists(select 1 from public.memberships where user_id=p_user) or exists(select 1 from public.live_access_accounts where user_id=p_user) or exists(select 1 from public.partner_agents where user_id=p_user) then raise exception 'Identity already configured; use existing account management' using errcode='40001';end if;
+ insert into public.staff_members(user_id,role,active) values(p_user,case when p_position='admin' then 'admin' else 'operator' end,false);
+ if p_position<>'admin' then
+  unit:=case when p_position='ad_operations' then 'kbjm_ca' else 'zhidian_cn' end;
+  insert into public.staff_unit_roles(user_id,unit_code,role,active,assigned_by) values(p_user,unit,p_position,true,auth.uid());
+ end if;
+ insert into public.internal_account_profiles(user_id,label,changed_by,note) values(p_user,btrim(p_label),auth.uid(),btrim(p_note));
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'internal_account',p_user,'INSERT',jsonb_build_object('position',p_position,'active',false,'label',btrim(p_label),'note',btrim(p_note)));
+ return 1;
+end $$;
+create function public.set_internal_account_state(p_user uuid,p_active boolean,p_revision integer,p_note text) returns integer language plpgsql security definer set search_path='' as $$
+declare s public.staff_members%rowtype;r integer;label text;
+begin
+ perform pg_advisory_xact_lock(hashtextextended('internal-account-administration',0));
+ if not public.has_staff_access(array['admin']::text[]) or p_user=auth.uid() then raise exception 'Administrator MFA required; no self change' using errcode='42501';end if;
+ if p_active is null or p_note is null or char_length(btrim(p_note)) not between 3 and 1000 then raise exception 'State and reason required' using errcode='22023';end if;
+ perform pg_advisory_xact_lock(hashtextextended('live-access:'||p_user::text,0));
+ select * into s from public.staff_members where user_id=p_user for update;
+ if not found then raise exception 'Existing internal account required' using errcode='22023';end if;
+ select revision into r from public.internal_account_profiles where user_id=p_user;
+ if coalesce(r,0) is distinct from p_revision then raise exception 'Account changed' using errcode='40001';end if;
+ if not p_active and s.role='admin' and (select count(*) from public.staff_members where role='admin' and active)<=1 then raise exception 'Cannot disable last administrator' using errcode='42501';end if;
+ select coalesce(to_jsonb(u)->>'email',p_user::text) into label from auth.users u where u.id=p_user and u.deleted_at is null and (u.banned_until is null or u.banned_until<=now());
+ if label is null then raise exception 'Auth identity unavailable' using errcode='22023';end if;
+ update public.staff_members set active=p_active where user_id=p_user;
+ insert into public.internal_account_profiles(user_id,label,revision,changed_by,note) values(p_user,left(label,80),coalesce(r,0)+1,auth.uid(),btrim(p_note)) on conflict(user_id) do update set revision=excluded.revision,changed_by=excluded.changed_by,note=excluded.note,changed_at=clock_timestamp();
+ -- Reuse the existing credential/session cutoff; do not remove authenticators or history.
+ insert into public.account_credential_state(user_id,session_after) values(p_user,clock_timestamp()) on conflict(user_id) do update set session_after=excluded.session_after;
+ insert into public.audit_events(actor_id,entity_type,entity_id,operation,changes) values(auth.uid(),'internal_account',p_user,'UPDATE',jsonb_build_object('active',p_active,'revision',coalesce(r,0)+1,'note',btrim(p_note)));
+ return coalesce(r,0)+1;
+end $$;
+create function public.list_internal_account_profiles() returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not public.has_staff_access(array['admin']::text[]) then raise exception 'Administrator MFA required' using errcode='42501';end if;
+ return coalesce((select jsonb_agg(jsonb_build_object('userId',s.user_id,'revision',coalesce(p.revision,0),'note',p.note)) from public.staff_members s left join public.internal_account_profiles p on p.user_id=s.user_id),'[]'::jsonb);
+end $$;
+revoke all on function public.provision_internal_account(uuid,text,text,text,text,boolean),public.set_internal_account_state(uuid,boolean,integer,text),public.list_internal_account_profiles() from public,anon,service_role;
+grant execute on function public.provision_internal_account(uuid,text,text,text,text,boolean),public.set_internal_account_state(uuid,boolean,integer,text),public.list_internal_account_profiles() to authenticated;
+alter function public.list_managed_accounts() rename to list_managed_accounts_before_internal_profiles;
+revoke all on function public.list_managed_accounts_before_internal_profiles() from public,anon,authenticated,service_role;
+create function public.list_managed_accounts() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare accounts jsonb;
+begin
+ accounts:=public.list_managed_accounts_before_internal_profiles();
+ return coalesce((select jsonb_agg(case when p.user_id is not null then jsonb_set(a.value,'{label}',to_jsonb(p.label)) else a.value end order by a.ordinality) from jsonb_array_elements(accounts) with ordinality a left join public.internal_account_profiles p on p.user_id=(a.value->>'userId')::uuid),'[]'::jsonb);
+end $$;
+revoke all on function public.list_managed_accounts() from public,anon,service_role;
+grant execute on function public.list_managed_accounts() to authenticated;
+notify pgrst,'reload schema';
+-- END 066_unified_account_provisioning.sql
+
+-- START 067_china_service_commission_basis.sql
+-- Additional per-assignment commission basis; do not reinterpret old service/total records.
+
+alter table public.partner_assignments drop constraint partner_assignments_basis_check;
+alter table public.partner_assignments add constraint partner_assignments_basis_check check(basis in ('service','total','china_service'));
+create function public.partner_commission_base(p_statement uuid,p_basis text) returns bigint language plpgsql stable security definer set search_path='' as $$
+declare s public.monthly_client_statements%rowtype;q public.agency_quote_snapshots%rowtype;china bigint;cross_border bigint;
+begin
+ select * into s from public.monthly_client_statements where id=p_statement;
+ if not found then raise exception 'Published statement required' using errcode='22023';end if;
+ if p_basis='service' then return s.service_cny_minor;elsif p_basis='total' then return s.total_cny_minor;elsif p_basis is distinct from 'china_service' then raise exception 'Unknown commission basis' using errcode='22023';end if;
+ -- Use the immutable quote pinned to this published bill, never today's customer rates.
+ select qx.* into q from public.monthly_settlement_drafts d join public.agency_quote_snapshots qx on qx.id=d.quote_id where d.id=s.draft_id and d.organization_id=s.organization_id and d.month=s.month and qx.organization_id=s.organization_id and qx.period=s.month;
+ if q.id is null or coalesce(q.private_snapshot->>'chinaFeeCnyMinor','') !~ '^[0-9]{1,10}$' or coalesce(q.private_snapshot->>'customerCostMinor','') !~ '^[0-9]{1,10}$' or coalesce(q.private_snapshot->>'upstreamCnyMinor','') !~ '^[0-9]{1,10}$' or coalesce(q.private_snapshot->>'finalMinor','') !~ '^[0-9]{1,10}$' then raise exception 'Verified China service fee breakdown required; manual check needed' using errcode='22023';end if;
+ china:=(q.private_snapshot->>'chinaFeeCnyMinor')::bigint;cross_border:=(q.private_snapshot->>'customerCostMinor')::bigint;
+ if china+cross_border<>s.service_cny_minor or (q.private_snapshot->>'upstreamCnyMinor')::bigint<>s.upstream_cny_minor or (q.private_snapshot->>'finalMinor')::bigint<>s.total_cny_minor then raise exception 'Commission breakdown differs from published bill' using errcode='22023';end if;
+ return china;
+end $$;
+revoke all on function public.partner_commission_base(uuid,text) from public,anon,authenticated,service_role;
+-- One shared calculation for human preparation and system approval, preserving all other guards.
+do $$declare definition text;old text;begin
+ old:='base:=case when assignment.basis=''service'' then st.service_cny_minor else st.total_cny_minor end;';
+ select pg_get_functiondef('public.partner_finance_action_manual_core(text,uuid,jsonb)'::regprocedure) into definition;
+ if position(old in definition)=0 then raise exception 'Unexpected manual commission function version';end if;
+ definition:=replace(definition,old,'base:=public.partner_commission_base(st.id,assignment.basis);');execute definition;
+ select pg_get_functiondef('public.run_partner_automation(uuid)'::regprocedure) into definition;
+ old:='case when q.basis=''service'' then st.service_cny_minor else st.total_cny_minor end';
+ if position(old in definition)=0 then raise exception 'Unexpected automatic commission candidate function version';end if;
+ definition:=replace(definition,old,'public.partner_commission_base(st.id,q.basis)');
+ old:='base:=case when x.basis=''service'' then s.service_cny_minor else s.total_cny_minor end;';
+ if position(old in definition)=0 then raise exception 'Unexpected automatic commission calculation version';end if;
+ definition:=replace(definition,old,'reason:=''commission_basis_unavailable'';base:=public.partner_commission_base(s.id,x.basis);');
+ definition:=replace(definition,'for s in select st.*','reason:=''commission_basis_unavailable'';for s in select st.*');execute definition;
+end $$;
+notify pgrst,'reload schema';
+-- END 067_china_service_commission_basis.sql
+
+-- START 068_partner_wait_default.sql
+-- Change only the default for future assignments; never update existing terms or commissions.
+
+alter table public.partner_assignments alter column wait_days set default 15;
+-- END 068_partner_wait_default.sql
+
+-- START 069_partner_legacy_commission_coexistence.sql
+-- Approved manual earned commissions remain manual and do not block independent automatic items.
+-- Pending review and all unallocated approved deductions still block automatic settlement.
+
+do $$declare definition text;old text;begin
+ select pg_get_functiondef('public.run_partner_automation(uuid)'::regprocedure) into definition;
+ old:='status=''pending'' or (status=''approved'' and approval_mode<>''automatic_rules'')';
+ if position(old in definition)=0 then raise exception 'Unexpected partner automation guard version';end if;
+ definition:=replace(definition,old,'status=''pending'' or (status=''approved'' and kind=''adjustment'')');
+ execute definition;
+end $$;
+notify pgrst,'reload schema';
+-- END 069_partner_legacy_commission_coexistence.sql
 
 -- Refresh the Data API schema only after the full transaction succeeds.
 notify pgrst, 'reload schema';

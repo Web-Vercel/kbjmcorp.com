@@ -1,7 +1,7 @@
 import {beforeEach,it,expect,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 const m=vi.hoisted(()=>({operations:vi.fn(),rpc:vi.fn()}));
-vi.mock('@/lib/operations/server',()=>({requireOperations:m.operations}));vi.mock('@/lib/collections/test-mode',()=>({collectionTestOrganization:()=>null}));
+vi.mock('@/lib/operations/server',()=>({requireOperations:m.operations}));vi.mock('@/lib/collections/test-mode',()=>({authorizedTestOrganization:async()=>false,collectionTestOrganization:()=>null}));
 import Page from '@/app/[locale]/operations/month-close/page';
 const id='b0000000-0000-4000-8000-000000000001';
 const overview={organization_id:id,month:'2026-10-01',wallet_id:id,balance_minor:'39500',pending_receipt_count:0,pending_receipt_minor:'0',accounts:[{binding_id:id,account_id:'adacct_fictional',account_label:'FICTIONAL',active:true,timezone:'America/Vancouver',stage:'published',source_id:id,source_ready:true,coverage_reason:null,coverage_kind:'complete_rows',source_cad_minor:null,operational_source_count:0,quote_match_count:0,coverage_prepared_by_me:false,draft_id:id,draft_prepared_by_me:false,draft_total_cny_minor:'60500',newer_shared_source:false,statement_id:id,published_at:'2026-11-01T00:00:00Z',posted_total_cny_minor:'60500'}]};
@@ -71,3 +71,4 @@ it('keeps a visible handoff destination when no account is bound',async()=>{
  m.rpc.mockImplementation(async(name:string,...args:unknown[])=>name==='get_month_close_overview'?{error:null,data:{...overview,accounts:[]}}:original(name,...args));
  const html=await render();expect(html).toContain('id="client-handoff"');expect(html).toContain('本月尚无已发布账单');expect(html).not.toContain('/account/statements?statement=');
 });
+it('keeps overall progress free of automation configuration and preparation controls',async()=>{const html=await render();expect(html).toContain('选择账户办理记录');expect(html).not.toContain('定时月结设置与任务');expect(html).not.toContain('自动计算并生成草稿');});

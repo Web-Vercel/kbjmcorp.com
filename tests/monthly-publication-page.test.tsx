@@ -23,7 +23,7 @@ it('replaces publication controls with the immutable receipt once posted',async(
 });
 
 it('carries the selected company/month into source prerequisite recovery',async()=>{
- setup(true);const html=renderToStaticMarkup(await Page({params:Promise.resolve({locale:'zh'}),searchParams:Promise.resolve({company:org,month:'2024-01'})}));
+ setup(true);const html=renderToStaticMarkup(await Page({params:Promise.resolve({locale:'zh'}),searchParams:Promise.resolve({company:org,month:'2024-01',mode:'prepare'})}));
  expect(html).toContain('当前筛选下尚无可访问的已交接来源');expect(html).toContain(`/zh/operations/source-data?company=${org}&amp;month=2024-01`);expect(html).toContain('列表为空不表示广告花费为零');
 });
 it('keeps failed source lookups distinct from a successfully empty source list',async()=>{
@@ -40,3 +40,19 @@ it('matches the approved draft publication anchor and never routes a posted draf
  setup(true);let html=await render();expect(html).toContain(`href="#publish-draft-${draft.id}"`);expect(html).toContain(`id="publish-draft-${draft.id}"`);
  setup(true,[{id:'statement-example',draft_id:draft.id,month:draft.month,total_cny_minor:'50000',published_at:'2026-01-01T00:00:00Z'}]);html=await render();expect(html).not.toContain(`edit=${draft.quote_id}`);expect(html).not.toContain(`href="#publish-draft-${draft.id}"`);expect(html).toContain('核查本月公司间到账与核销');
 });
+it('places account overview before the history-month filter and keeps secondary workflows closed',async()=>{
+ setup(true);const html=await render();
+ expect(html).toContain('<h1>账单工作台</h1>');expect(html.indexOf('账户结算概况')).toBeLessThan(html.indexOf('查阅月份（留空查看近期历史）'));
+ expect(html).toContain('<summary>更多操作与月度详情</summary>');expect(html).toContain('view=details');
+ expect(html).not.toContain('进度在哪里，下一步谁来做');expect(html).not.toContain('账户办理列表');expect(html).not.toContain('name="month" default');
+});
+it('opens the explicitly requested draft even when another pending draft appears first',async()=>{
+ setup(true,[],'pending');const state=await m.operations();const original=state.client.rpc;
+ const first='d0000000-0000-4000-8000-000000000001',target='d0000000-0000-4000-8000-000000000002';
+ state.client.rpc=async(name:string)=>name==='list_monthly_settlements'?{data:[{...draft,id:first,status:'pending'},{...draft,id:target,status:'pending'}],error:null}:original(name);
+ const html=renderToStaticMarkup(await Page({params:Promise.resolve({locale:'zh'}),searchParams:Promise.resolve({company:org,month:'2024-01',draft:target})}));
+ expect(html).toContain(`id="draft-${target}"`);expect(html).not.toContain(`id="draft-${first}"`);expect(html).toContain('<details class="admin-panel" open=""');
+ const missing=renderToStaticMarkup(await Page({params:Promise.resolve({locale:'zh'}),searchParams:Promise.resolve({company:org,month:'2024-01',draft:'d0000000-0000-4000-8000-000000000003'})}));
+ expect(missing).toContain('所选草稿不在当前企业');expect(missing).not.toContain(`id="draft-${first}"`);
+});
+it('labels automatic rule publication truthfully and removes independent review controls from the already published draft',async()=>{setup(true,[{id:'statement-auto',draft_id:draft.id,month:draft.month,total_cny_minor:'50000',published_at:'2026-01-01T00:00:00Z',publication_mode:'automatic_rules'}],'pending');const html=await render();expect(html).toContain('系统规则校验通过后自动发布');expect(html).not.toContain('保存独立复核结果');expect(html).not.toContain('正式发布并扣余额 CNY');expect(html).toContain('已发布');});

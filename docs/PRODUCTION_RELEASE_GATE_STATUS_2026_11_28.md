@@ -1,0 +1,34 @@
+# 首批发布门槛状态
+
+此记录是发布准备状态，不是执行指令。正式环境尚未变更。
+
+| 门槛 | 状态 | 证据/剩余事项 |
+| --- | --- | --- |
+| 实际正式库基线 | 已比对 | 两份用户目录CSV，054等效结构；函数历史格式及平台授权差异已记录 |
+| 055–069隔离候选 | 本地通过，未批准正式执行 | PGlite与原生PG17回滚、保留记录、重放拒绝；权限/平台配置guard还需最终审查 |
+| 页面与首批功能范围 | 已调整 | 员工provisioning与自动授权尚不开放；查询、凭证维护、销售及人工财务按既有权限运行 |
+| 编译与测试 | 本地通过 | 全量279文件1451测试为此前基线；后续改动有定向测试及重复完整构建。不是托管验收 |
+| 本地恢复能力 | 已演练 | 原生PG17 pg_dump恢复到独立库后用户/钱包/流水/RLS/worker隔离保留；PGlite加密恢复与篡改/企业隔离验证通过。一次性虚构数据，不代表正式Supabase备份恢复通过 |
+| 当前正式库备份 | 已见备份记录，恢复未托管验证 | 用户Production LIVE截图最新物理备份2026-11-28 21:53:27 UTC，提供Restore入口；实际发布前重核新鲜度，不等于已恢复 |
+| 文件/身份恢复 | 缺托管证据 | 私有bucket目录相符不代表文件字节可恢复；Auth/MFA及外部配置另核对 |
+| Vercel Production配置 | 已有部分证据，待有效配置验证 | 当前Ready部署db5ce9e、next-rebuild；Production变量截图与用户新增Turnstile secret确认，值及配对未独立验证 |
+| 真实身份隔离 | 页面级部分通过 | 11月29日客户资金对账链接双向范围、客户内部页拦截、代理客户资金404/内部收款登录拦截及退出测试符合预期；账单/项目详情、下载、API、跨代理及停用会话未完整验收。详见HOSTED_ROLE_ACCEPTANCE_2026_11_29.md |
+| 执行与回退窗口 | 未安排 | 上述门槛通过后固定提交、生成正式执行包、确定兼容旧代码的回退和观察方式 |
+
+候选与db5ce9e差异已核对：受保护公共站点文件及资源、依赖/锁文件、Next配置保持一致，无src文件删除；95个运行文件差异需整体运行依赖审核。真实会话集中验收步骤已准备于`docs/PREPRODUCTION_HOSTED_ACCEPTANCE_2026_11_28.md`，当前仍未全部执行。
+
+## 集中取得的线上资料
+
+1. Supabase Production LIVE Backups：当前状态及最近成功时间，不要导出密钥或密码。是否可恢复到独立目标，以及文件内容是否另有备份，分别记录；仅备份成功不能冒称已演练恢复。
+2. Vercel当前Production的Ready部署、来源分支与提交号；Production变量只提供名称和作用域，敏感值不要发到对话。项目标识/开关是否正确需在受控环境用check-production-boundaries验证，不能靠名称清单证明值。
+3. 实际身份验收结果。需要相互独立浏览器配置文件；未知的结果标待验证，不按截图中的空列表判断隔离成功。
+
+拿到这些资料前可继续本地最终权限guard审查，不能把候选改名为生产已就绪。线上SQL、Vercel写入与发布尚未执行。
+
+## 后续线上配置证据
+
+用户截图确认Production只有8个原变量：NEXT_PUBLIC_TURNSTILE_SITE_KEY、AUTH_RATE_LIMIT_SECRET、ADS_REPORTING_ENABLED、CLIENT_APPLICATIONS_ENABLED、SMS_AUTH_ENABLED、SUPABASE_SECRET_KEY、SUPABASE_PUBLISHABLE_KEY、SUPABASE_URL。两项开关CLIENT_APPLICATIONS_ENABLED和SMS_AUTH_ENABLED均由截图确认false。三个新自动化开关未列出，按当前实现默认关闭；截图不证明部署时的完整有效环境或历史构建值。
+
+随后用户确认已将配对的Secret Key加入Vercel变量。按前述指引应为TURNSTILE_SECRET_KEY且仅Production；未查看密钥、不要求用户发送值、不独立确认配对或scope。现有部署不会因保存变量自动更新，待受控新部署后验证真实验证码流程。
+
+截至此记录，助手未修改线上环境；用户自行新增变量的操作与助手执行的本地工作分开记录。后台服务Supabase key实际项目归属、AUTH_RATE_LIMIT_SECRET强度与独立性不从遮挡截图推断；须在受控环境执行配置检查，输出仅状态。

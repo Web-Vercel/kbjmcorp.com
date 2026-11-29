@@ -1,6 +1,6 @@
 # Pending authenticator verification timeout — 2026-11-20
 
-Owner approved a five-minute pending verification window and ten minutes for initial authenticator enrollment. This applies to employee and external roles which require MFA; clients/agents retain their existing password-only policy. Existing authenticated workspace inactivity remains 15 minutes with its 14-minute warning.
+Owner approved a five-minute pending verification window and ten minutes for initial authenticator enrollment. This applies to employee and external roles which require MFA; clients/agents retain their existing password-only policy. Authenticated workspace inactivity was separately extended by the owner on 2026-11-28 to 60 minutes with a warning at 59 minutes. The five/ten-minute MFA windows are unchanged.
 
 The server derives the deadline from Supabase's authenticated `user.last_sign_in_at`, not page load, input activity, query parameters or browser storage. Page refresh and invalid codes cannot renew the window. Both MFA APIs reject requests beyond that deadline, even with JavaScript disabled. A successful provider verification finishing beyond the deadline attempts local sign-out and reports failure if cleanup cannot be confirmed. Missing provider timestamps fail closed.
 

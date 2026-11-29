@@ -11,3 +11,14 @@ it('requires the existing note, state identifiers and actual payment data for mo
 
 it('allows only validated agents to submit leads without MFA',async()=>{m.mfa.mockResolvedValue({data:{currentLevel:'aal1'}});const lead={action:'lead_submit',requestId:id,company:'Fictional customer',note:'Fictional referral'};m.rpc.mockImplementation(async(name:string)=>name==='get_live_account_context'?{data:{user_id:id,organization_id:id,organization_name:'Agent portal',role:'agent',label:'Agent',revision:1},error:null}:{data:{id,action:'lead_submit'},error:null});expect((await POST(req(lead))).status).toBe(200);expect(m.mfa).not.toHaveBeenCalled();expect((await POST(req(input))).status).toBe(403);m.rpc.mockResolvedValue({data:null,error:{code:'42501'}});expect((await POST(req(lead))).status).toBe(403);});
 it('allows verified clients to request refunds without MFA but cannot approve them',async()=>{m.mfa.mockResolvedValue({data:{currentLevel:'aal1'}});m.rpc.mockImplementation(async(name:string)=>name==='get_live_account_context'?{data:{user_id:id,organization_id:id,organization_name:'Company',role:'client',label:'Client',revision:1}}:{data:{id,action:'refund_request'}});expect((await POST(req(input))).status).toBe(200);expect(m.mfa).not.toHaveBeenCalled();expect((await POST(req({action:'refund_approve',requestId:id,id,note:'Fictional approval'}))).status).toBe(403);});
+it('accepts China-service-only assignment terms but never accepts a browser-supplied commission base',async()=>{
+ m.rpc.mockResolvedValue({data:{id,action:'assignment_save'},error:null});
+ const assignment={action:'assignment_save',requestId:id,agentId:id,organizationId:id,from:'2026-11-01',until:'',rateBps:500,basis:'china_service',waitDays:30,note:'FICTIONAL CHINA SERVICE TERMS'};
+ expect((await POST(req({...assignment,baseMinor:'1'}))).status).toBe(200);
+ expect(m.rpc).toHaveBeenCalledWith('partner_finance_action',{p_action:'assignment_save',p_request:id,p_data:{agentId:id,organizationId:id,from:'2026-11-01',until:'',rateBps:500,basis:'china_service',waitDays:30,note:assignment.note}});
+});
+it('defaults new assignment waits to fifteen days while retaining an explicit thirty-day agreement',async()=>{
+ m.rpc.mockResolvedValue({data:{id,action:'assignment_save'},error:null});const terms={action:'assignment_save',requestId:id,agentId:id,organizationId:id,from:'2026-11-01',until:'',rateBps:500,basis:'china_service',note:'FICTIONAL WAIT AGREEMENT'};
+ expect((await POST(req(terms))).status).toBe(200);expect(m.rpc).toHaveBeenLastCalledWith('partner_finance_action',expect.objectContaining({p_data:expect.objectContaining({waitDays:15})}));
+ expect((await POST(req({...terms,waitDays:30}))).status).toBe(200);expect(m.rpc).toHaveBeenLastCalledWith('partner_finance_action',expect.objectContaining({p_data:expect.objectContaining({waitDays:30})}));
+});

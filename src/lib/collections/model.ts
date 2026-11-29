@@ -3,6 +3,7 @@ import {toMinor} from '@/lib/billing/model';
 const text=(max:number)=>z.string().trim().min(3).max(max);
 const amount=z.string().refine(v=>{try{return BigInt(toMinor(v))>0n;}catch{return false;}},'Invalid amount');
 export const collectionSchema=z.discriminatedUnion('action',[
+ z.object({action:z.literal('test_wallet'),organizationId:z.uuid(),confirm:z.literal('on')}),
  z.object({action:z.literal('account'),legalName:text(180),bankName:text(180),accountNumber:z.string().trim().regex(/^[0-9A-Za-z -]{6,50}$/),evidence:text(180),confirm:z.literal('on')}),
  z.object({action:z.literal('assign'),walletId:z.uuid(),accountId:z.uuid(),agreement:text(180),confirm:z.literal('on')}),
  z.object({action:z.literal('active'),accountId:z.uuid(),active:z.enum(['yes','no']),confirm:z.literal('on')}),

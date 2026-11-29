@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {getStaffContext,staffError} from '@/lib/admin/guard';
 import {readAuthBody,authResponse} from '@/lib/auth/http';
 import {manualPublicationInput,manualPublicationPreview} from '@/lib/billing/manual-publication';
-import {collectionTestOrganization} from '@/lib/collections/test-mode';
+import {authorizedTestOrganization,collectionTestOrganization} from '@/lib/collections/test-mode';
 import {acceptancePrefix} from '@/lib/billing/acceptance';
 export async function POST(request:Request){
  const body=await readAuthBody(request);if(body.error)return body.error;
@@ -13,7 +13,7 @@ export async function POST(request:Request){
  if(loaded.error)return authResponse({error:loaded.error.code==='PGRST202'?'setup_required':'unavailable'},503);
  const proof=manualPublicationPreview.safeParse(loaded.data);if(!proof.success||proof.data.draftId!==input.data.draftId)return authResponse({error:'unavailable'},503);
  const testOrg=collectionTestOrganization();
- if(testOrg){if(proof.data.organizationId!==testOrg)return authResponse({error:'forbidden'},403);const org=await staff.client.from('organizations').select('name').eq('id',testOrg).maybeSingle();if(org.error||org.data?.name!=='财务流程验收企业（虚构）')return authResponse({error:'forbidden'},403);}
+ if(testOrg&&!await authorizedTestOrganization(staff.client,proof.data.organizationId))return authResponse({error:'forbidden'},403);
  if(input.data.action==='preview')return authResponse({ok:true,...proof.data});
  const summary=testOrg||proof.data.testRecord?acceptancePrefix+input.data.summary.replace(/^\[ACCEPTANCE-TEST-NOT-PAYABLE\] /,'').slice(0,2000-acceptancePrefix.length):input.data.summary;
  const saved=await staff.client.rpc('publish_manual_statement',{p_draft:input.data.draftId,p_summary:summary});

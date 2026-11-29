@@ -1,0 +1,11 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+const m=vi.hoisted(()=>({guard:vi.fn(),rpc:vi.fn()}));
+vi.mock('@/lib/admin/guard',()=>({getStaffContext:m.guard,staffError:(c:{status:number})=>new Response(null,{status:c.status})}));
+import {POST} from '@/app/api/admin/partner-automation/route';
+const id='b0000000-0000-4000-8000-000000000001';
+const body={agentId:id,enabled:'yes',firstMonth:'2026-11',commissionLimit:'123.45',settlementLimit:'',revision:0,agreement:'FICTIONAL APPROVAL TERMS',confirm:'on'};
+const req=(d:unknown=body)=>new Request('https://site.example/api/admin/partner-automation',{method:'POST',headers:{Origin:'https://site.example','Content-Type':'application/json'},body:JSON.stringify(d)});
+beforeEach(()=>{vi.resetAllMocks();vi.stubEnv('VERCEL_ENV','preview');m.guard.mockResolvedValue({role:'admin',client:{rpc:m.rpc}});m.rpc.mockResolvedValue({data:1,error:null});});afterEach(()=>vi.unstubAllEnvs());
+it('requires explicit consent and Preview administrator access',async()=>{expect((await POST(req({...body,confirm:undefined}))).status).toBe(400);m.guard.mockResolvedValue({role:'operator'});expect((await POST(req())).status).toBe(403);m.guard.mockResolvedValue({role:'admin'});vi.stubEnv('VERCEL_ENV','production');expect((await POST(req())).status).toBe(403);expect(m.rpc).not.toHaveBeenCalled();});
+it('converts optional currency caps to integer minor units and never enables a payment channel',async()=>{const r=await POST(req());expect(r.status).toBe(200);expect(m.rpc).toHaveBeenCalledExactlyOnceWith('configure_partner_automation',{p_agent:id,p_enabled:true,p_first_month:'2026-11-01',p_commission_limit:12345,p_settlement_limit:null,p_revision:0,p_agreement:body.agreement});});
+it('rejects stale authorizations and reports uncertain replies instead of assuming success',async()=>{m.rpc.mockResolvedValue({data:null,error:{code:'40001',message:'PRIVATE'}});expect((await POST(req())).status).toBe(409);m.rpc.mockResolvedValue({data:null,error:null});expect((await POST(req())).status).toBe(502);});
