@@ -5,7 +5,7 @@ import {fixturePrelude} from '../scripts/prepare-production-upgrade.mjs';
 import {prepare054Upgrade} from '../scripts/prepare-production-054-upgrade.mjs';
 import {applyMigrationsThrough} from './fixtures/migrations';
 it('rehearses 054 upgrade rollback, data preservation, test isolation and replay rejection',async()=>{
- const {candidate}=await prepare054Upgrade();const db=new PGlite();
+ const {candidate,readiness}=await prepare054Upgrade();const db=new PGlite();
  try{
   await db.exec(fixturePrelude);await applyMigrationsThrough(db,54);
   await db.exec('alter default privileges for role postgres in schema public grant execute on functions to anon,authenticated,service_role;alter default privileges for role postgres in schema public grant all on tables to anon,authenticated,service_role');
@@ -16,6 +16,7 @@ it('rehearses 054 upgrade rollback, data preservation, test isolation and replay
    values('c1000000-0000-4000-8000-000000000003','c1000000-0000-4000-8000-000000000002','CNY','topup',12345,'preserve credit','PRESERVE-054');`);
   const snapshot=async()=>({users:(await db.query('select * from auth.users order by id')).rows,wallets:(await db.query('select * from public.client_wallets order by id')).rows,entries:(await db.query('select * from public.wallet_entries order by id')).rows});
   const original=await snapshot();
+  await db.exec(readiness);expect(await snapshot()).toEqual(original);
   const oldFunctions=(await db.query<{signature:string}>("select oid::regprocedure::text signature from pg_proc where pronamespace='public'::regnamespace")).rows.map(r=>r.signature);
   await db.exec('create index unexpected_production_drift on public.organizations(name)');
   await expect(db.exec(candidate)).rejects.toThrow(/constraints triggers indexes or storage differ/);
@@ -23,6 +24,12 @@ it('rehearses 054 upgrade rollback, data preservation, test isolation and replay
   await db.exec("update storage.buckets set public=true where id='partner-documents'");
   await expect(db.exec(candidate)).rejects.toThrow(/storage differ/);
   await db.exec("rollback;update storage.buckets set public=false where id='partner-documents'");
+  await db.exec('grant execute on function public.require_live_account(boolean) to anon');
+  await expect(db.exec(candidate)).rejects.toThrow(/054 API permissions differ/);
+  await db.exec('rollback;revoke execute on function public.require_live_account(boolean) from anon');
+  await expect(db.exec(candidate.replace('-- POSTFLIGHT_PERMISSION_GUARD',
+   'grant execute on function public.run_partner_automation(uuid) to authenticated;\n-- POSTFLIGHT_PERMISSION_GUARD'))).rejects.toThrow(/New function permissions differ/);
+  await db.exec('rollback');expect(await snapshot()).toEqual(original);
   await expect(db.exec(candidate.replace("select '054_to_069_isolated_candidate_complete'", "select 1/0;select '054_to_069_isolated_candidate_complete'"))).rejects.toThrow();
   await db.exec('rollback');expect(await snapshot()).toEqual(original);
   expect((await db.query("select to_regclass('public.monthly_pricing_rates') obj")).rows).toEqual([{obj:null}]);
