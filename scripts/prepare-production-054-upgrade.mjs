@@ -6,11 +6,12 @@ import {fileURLToPath} from 'node:url';
 import {fixturePrelude} from './prepare-production-upgrade.mjs';
 import {productionIsolationCandidate} from './prepare-production-isolation.mjs';
 const quote=s=>"'"+s.replaceAll("'","''")+"'";
-export async function prepare054Upgrade(){
+export async function prepare054Upgrade({through=69}={}){
+ if(![69,70].includes(through))throw Error('Unreviewed upgrade target');
  const dir=new URL('../supabase/migrations/',import.meta.url);
- // Freeze the reviewed first-stage package at 069; later additive features ship separately.
- const names=(await readdir(dir)).filter(n=>/^\d{3}_[a-z0-9_]+\.sql$/.test(n)&&Number(n.slice(0,3))<=69).sort();
- if(names.length!==69||names.some((n,i)=>Number(n.slice(0,3))!==i+1))throw Error('Review migration range');
+ // Preserve the reviewed 069 package; explicitly opt in to the reviewed 070 supplement.
+ const names=(await readdir(dir)).filter(n=>/^\d{3}_[a-z0-9_]+\.sql$/.test(n)&&Number(n.slice(0,3))<=through).sort();
+ if(names.length!==through||names.some((n,i)=>Number(n.slice(0,3))!==i+1))throw Error('Review migration range');
  const sources=await Promise.all(names.map(async name=>({name,sql:await readFile(new URL(name,dir),'utf8')})));
  const inventory=await readFile(new URL('../supabase/upgrades/production_schema_inventory.sql',import.meta.url),'utf8');
  const query=inventory.slice(inventory.indexOf('select jsonb_build_object('),inventory.lastIndexOf('rollback;')).trim();
@@ -45,7 +46,9 @@ export async function prepare054Upgrade(){
   return `-- SOURCE ${f.name} SHA256 ${createHash('sha256').update(f.sql).digest('hex')}\n${f.sql.replace(/^begin;\s*$/gmi,'').replace(/^commit;\s*$/gmi,'')}`;
  });
  const isolation=(await productionIsolationCandidate()).replace(/^begin;\s*$/gmi,'').replace(/^commit;\s*$/gmi,'');
- const permissions=await readFile(new URL('../tests/fixtures/production-new-function-permissions.json',import.meta.url),'utf8');
+ const permissionRows=JSON.parse(await readFile(new URL('../tests/fixtures/production-new-function-permissions.json',import.meta.url),'utf8'));
+ if(through===70)permissionRows.push({signature:'get_bank_receipt_operator_trace(uuid[])',anon:false,authenticated:true,service:false});
+ const permissions=JSON.stringify(permissionRows);
  const postflight=`-- POSTFLIGHT_PERMISSION_GUARD
  do $permissions$ declare item record; fn regprocedure; begin
  for item in select * from jsonb_to_recordset(${quote(permissions)}::jsonb) as p(signature text,anon boolean,authenticated boolean,service boolean) loop
@@ -62,7 +65,7 @@ set local lock_timeout='5s';set local statement_timeout='120s';
 select pg_advisory_xact_lock(187654321,540069);
 ${guard}\n${chunks.join('\n')}\n${isolation}
 ${postflight}
-select '054_to_069_isolated_candidate_complete' as candidate_status;
+select '054_to_${String(through).padStart(3,'0')}_isolated_candidate_complete' as candidate_status;
 commit;\n`;
  const readiness=`-- READ ONLY: final reviewed 054 baseline gate. Does not apply migrations.
 begin read only;
@@ -73,8 +76,9 @@ rollback;\n`;
  return {candidate,readiness};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const {candidate,readiness}=await prepare054Upgrade();
- await writeFile(new URL('../supabase/upgrades/production_054_to_069_candidate.sql',import.meta.url),candidate);
+ const through=process.argv.includes('--include-receipt-trace')?70:69;
+ const {candidate,readiness}=await prepare054Upgrade({through});
+ await writeFile(new URL(`../supabase/upgrades/production_054_to_${String(through).padStart(3,'0')}_candidate.sql`,import.meta.url),candidate);
  await writeFile(new URL('../supabase/upgrades/production_054_readiness.sql',import.meta.url),readiness);
- console.log('Generated 054→069 local candidate; hosted writes: 0');
+ console.log(`Generated 054→${through} local candidate; hosted writes: 0`);
 }
