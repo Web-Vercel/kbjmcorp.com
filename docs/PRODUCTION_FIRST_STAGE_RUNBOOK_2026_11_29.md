@@ -1,13 +1,13 @@
 # 首批执行方案（审查版，尚未放行）
 
-当前Production提交db5ce9e；独立本地候选b32801b。用户在Production LIVE运行最终只读检查，截图返回054_candidate_baseline_matches。正式数据库升级尚未执行。文件SHA256见reports/PRODUCTION_EXECUTION_MANIFEST_2026_11_29.json；不能替换已验收文件。
+当前Production提交db5ce9e；独立本地候选64f3097。用户在Production LIVE运行最终只读检查，截图返回054_candidate_baseline_matches。正式数据库升级尚未执行。文件SHA256见reports/PRODUCTION_070_MANIFEST_2026_11_29.json；不能替换已验收文件。
 
 ## 执行顺序
 
 1. 写入前核实当前部署提交、最新备份、恢复目标和维护时段。用户已确认正式SUPABASE_URL及空partner-documents；新增Turnstile secret的配对和生效仍待受控新部署验证。
-2. 复核production_054_readiness.sql。出现漂移停止，不删除对象强行通过。旧成功截图不能豁免执行时复核。
-3. 最终安全门槛通过后才执行固定哈希的054→069原子升级和隔离补丁。当前文件仍标LOCAL REHEARSAL CANDIDATE，不供现在正式执行。禁止重跑旧040→053包或bootstrap。
-4. 成功后执行production_069_isolated_postflight.sql，三项应全部通过：44个新增函数×3角色有效权限、业务RLS、无匿名业务策略。该摘要不证明业务金额或真实登录正确。
+2. 完整运行production_070_final_readonly_preflight.sql（保存查询75，只读；包含054基线与API角色高权限属性/成员关系检查）。出现漂移停止，不删除对象强行通过。旧成功截图不能豁免执行时复核。
+3. 最终安全门槛通过后才执行固定哈希的054→070原子升级和隔离补丁。当前文件仍标LOCAL REHEARSAL CANDIDATE，不供现在正式执行。禁止重跑旧040→053包或bootstrap。
+4. 成功后执行production_070_isolated_postflight.sql，三项应全部通过：45个新增函数×3角色有效权限、业务RLS、无匿名业务策略。该摘要不证明业务金额或真实登录正确。
 5. 使用Production自身配置重新构建部署候选，不Promote Preview构建、不改域名或DNS。三个自动化开关及数据库worker保持关闭；新员工授权/启停暂不开放。
 6. 验证新部署提交、公共站点、员工/客户验证码与登录、企业身份和查询；先只读验证。人工财务保持独立制单复核，不用真实转账验收。
 
@@ -20,6 +20,10 @@
 
 ## 仍需放行的事项
 
-实际密钥项目归属与验证码配对；具体账单/项目ID、接口、下载、跨代理及停用会话的缺口；平台/关系ACL与角色继承最终审查；维护窗口与恢复路径。功能未验收不能只写“延后”而仍保留可用入口。
+正式配置的有效值与验证码配对；发布时只读基线及API角色权限；维护窗口与独立恢复路径。客户账单、项目、停用会话及73/74已取得证据，见托管验收报告；双代理真人浏览器和真实文件字节下载未由数据库探针证明。Production桶当前为空的用户确认不代表未来文件恢复能力。不得混用069包和070页面。
 
 当前不推送next-rebuild，不提供已批准正式SQL执行指令。本方案将已准备的结果整理为可审查顺序，不宣称Production已就绪。
+
+## 75号发布前只读核对
+
+新增production_070_final_readonly_preflight.sql，保留已审054基线原文并先检查anon/authenticated无superuser、bypassrls、createrole、createdb及service_role/postgres/authenticator成员身份。本地054参考运行成功；故意授予authenticated继承service_role后被拒绝。没有线上写入。此检查不验证密钥归属、所有平台ACL或实际验证码；成功结果仍为054_candidate_baseline_matches。
