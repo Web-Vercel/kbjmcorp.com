@@ -20,7 +20,7 @@ After query 69 and a Ready Preview deployment, add Brianna's assignment with **ä
 
 ## Local validation
 
-A single agent serves two fictional companies at 5%: legacy service fee CNY250 yields CNY12.50, China-only CNY200 yields CNY10, cross-border CNY50 excluded. Manual and automatic calculation match; the automatic settlement aggregates CNY22.50 once with no payment. Later customer pricing changes do not alter the pinned published basis. Missing and inconsistent fee detail blocks manual preparation and creates an automation exception. UI/API tests cover explicit basis choice/labels and prohibit browser-supplied base overrides. A networkless PostgreSQL17 concurrency check verifies the new basis under five simultaneous workers with no duplicate settlement or payment.
+A single agent serves two fictional companies at 5%: legacy service fee CNY250 yields CNY12.50, China-only CNY200 yields CNY10, cross-border CNY50 excluded. Manual and automatic calculation match; both system-approved items can aggregate CNY22.50; when the old CNY12.50 item is already human-approved under a 30-day agreement, it remains manual and only the new CNY10 item enters the automatic settlement, without a payment. Later customer pricing changes do not alter the pinned published basis. Missing and inconsistent fee detail blocks manual preparation and creates an automation exception. UI/API tests cover explicit basis choice/labels and prohibit browser-supplied base overrides. A networkless PostgreSQL17 concurrency check verifies the new basis under five simultaneous workers with no duplicate settlement or payment.
 
 ## Default waiting period
 

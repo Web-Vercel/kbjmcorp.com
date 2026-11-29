@@ -73,6 +73,7 @@
 -- 066_unified_account_provisioning.sql af04231bfaf12c13cf860c82cc8446d6e334c804e8138a017af23ae53564bca0
 -- 067_china_service_commission_basis.sql 39546fc443c4de263c84395a5c08209c82ec80d5933215d6fa72483b4353b56a
 -- 068_partner_wait_default.sql 702883b84083ba5453dc8fa187ba3cd3b4c27db80efc881bb1df5da1c7abd36b
+-- 069_partner_legacy_commission_coexistence.sql 38870e62e1c80fd181a435aabbc6126eb2fc5d6bb7520a0c1270708e157c3cf7
 
 begin;
 select pg_advisory_xact_lock(187654321,130013);
@@ -6602,6 +6603,20 @@ notify pgrst,'reload schema';
 
 alter table public.partner_assignments alter column wait_days set default 15;
 -- END 068_partner_wait_default.sql
+
+-- START 069_partner_legacy_commission_coexistence.sql
+-- Approved manual earned commissions remain manual and do not block independent automatic items.
+-- Pending review and all unallocated approved deductions still block automatic settlement.
+
+do $$declare definition text;old text;begin
+ select pg_get_functiondef('public.run_partner_automation(uuid)'::regprocedure) into definition;
+ old:='status=''pending'' or (status=''approved'' and approval_mode<>''automatic_rules'')';
+ if position(old in definition)=0 then raise exception 'Unexpected partner automation guard version';end if;
+ definition:=replace(definition,old,'status=''pending'' or (status=''approved'' and kind=''adjustment'')');
+ execute definition;
+end $$;
+notify pgrst,'reload schema';
+-- END 069_partner_legacy_commission_coexistence.sql
 
 -- Refresh the Data API schema only after the full transaction succeeds.
 notify pgrst, 'reload schema';
