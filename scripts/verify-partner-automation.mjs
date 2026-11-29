@@ -42,7 +42,7 @@ try{
  insert into auth.users(id,email,email_confirmed_at) values('${agentUser}','agent-native@example.test',now()),('${receiptReviewer}','reviewer-native@example.test',now());
  insert into public.staff_members(user_id,role) values('${receiptReviewer}','admin');
  insert into public.partner_agents(id,user_id,label,expected_email,active,agreement,created_by) values('${agentId}','${agentUser}','FICTIONAL NATIVE AGENT','agent-native@example.test',true,'FICTIONAL LOCAL AGREEMENT','${actor}');
- insert into public.partner_assignments(id,agent_id,organization_id,valid_from,rate_bps,basis,wait_days,evidence,created_by) values('${assignment}','${agentId}','${f.org}','${dates.month}',1000,'service',0,'FICTIONAL LOCAL ASSIGNMENT','${actor}');
+ insert into public.partner_assignments(id,agent_id,organization_id,valid_from,rate_bps,basis,wait_days,evidence,created_by) values('${assignment}','${agentId}','${f.org}','${dates.month}',500,'china_service',0,'FICTIONAL LOCAL ASSIGNMENT','${actor}');
  insert into public.collection_accounts(id,legal_name,bank_name,account_number,verification_reference,created_by) values('${collection}','FICTIONAL NONPAYABLE','FICTIONAL BANK','TEST-NOT-PAYABLE-001','FICTIONAL-TEST-ONLY-001','${actor}');
  insert into public.bank_receipts(wallet_id,organization_id,collection_account_id,amount_minor,payer_name,bank_reference,booked_date,evidence_reference,status,prepared_by,reviewed_by,reviewed_at,review_note) values('${f.wallet}','${f.org}','${collection}',100000,'FICTIONAL PAYER','FICTIONAL-NATIVE','${dates.month}','FICTIONAL EVIDENCE','credited','${actor}','${receiptReviewer}',now(),'FICTIONAL LOCAL FIXTURE');`);
  await as('authenticated',`select public.configure_partner_automation('${agentId}',true,'${dates.month}',null,null,0,'FICTIONAL AUTO APPROVAL AUTHORIZATION')`);
@@ -53,6 +53,7 @@ try{
  assert.equal(results.filter(r=>r.state==='idle').length,4);
  assert.equal((await sql(`select count(*) from public.partner_commissions where agent_id='${agentId}' and status='approved' and prepared_by is null and reviewed_by is null and approval_mode='automatic_rules'`)).trim(),'1');
  assert.equal((await sql(`select count(*) from public.partner_settlements where agent_id='${agentId}' and status='approved' and prepared_by is null and reviewed_by is null and approved_by is null and paid_at is null`)).trim(),'1');
+ assert.equal((await sql(`select base_minor::text||':'||amount_minor::text from public.partner_commissions where agent_id='${agentId}' and basis='china_service'`)).trim(),'2300:115');
  assert.equal((await sql(`select count(*) from public.partner_settlement_items`)).trim(),'1');
  assert.equal((await sql(`select count(*) from public.partner_payments`)).trim(),'0');
  assert.equal((await sql(`select sum(amount_minor) from public.wallet_entries where wallet_id='${f.wallet}'`)).trim(),before);
