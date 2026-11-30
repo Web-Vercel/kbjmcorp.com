@@ -1,12 +1,12 @@
 {
-  "stage": "controlled-database-execution-handoff",
+  "stage": "user-reported-database-upgrade-complete-postflight-pending",
   "productionProject": "rywmjguhvnppfxwhherl",
   "codeCandidate": "be59333",
   "currentDeployedBaseline": "db5ce9e",
   "observedPhysicalBackupUtc": "2026-11-29T21:53:25Z",
   "pitrEnabled": false,
   "productionPreflight": "user screenshot: 054_candidate_baseline_matches",
-  "databaseUpgradeExecuted": false,
+  "databaseUpgradeExecuted": true,
   "codePublished": false,
   "sourceCandidateSha256": "d7f9693471ab0747e2eb4581cf25e55176f03703df0c7c1bc7de56b715e54d76",
   "sqlBodySha256": "f24706c19de13fa03b0b926711b1edfc1b86c219a8a03993a5177f75b0c945b4",
@@ -20,5 +20,6 @@
     "Storage object bytes excluded from physical backup; Production bucket previously confirmed empty",
     "Production runtime key pairing/login still require controlled build and hosted validation",
     "No automatic financial worker activation"
-  ]
+  ],
+  "databaseUpgradeEvidence": "User screenshot: Production LIVE rywmjguhvnppfxwhherl; 054_to_070_isolated_candidate_complete; final commit line visible. Independent read-only postflight pending."
 }
