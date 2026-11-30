@@ -61,3 +61,5 @@ GitHub部署状态API查询Forbidden，不能独立读取Vercel Ready。下一�
 用户Vercel截图：顶部部署Production标记，Ready，分支next-rebuild，提交be52d36，耗时1m36s。正式数据库070升级及12号三项true、正式代码Ready均已取得证据。不是全部业务验收完成；Production实际管理员登录/MFA、客户企业范围及只读功能仍需托管验证。自动财务执行不启用，Preview测试资料不复制。
 
 助手尝试匿名GET正式官网zh/en、两种登录页、admin与客户资金页；环境网络代理均返回Tunnel connection failed:403 Forbidden，未取得目标网站响应，不将其记成网站403或匿名访问失败，也不记为通过。由用户浏览器继续验证https://kbjmcorp.com/zh/admin/login（正式员工入口），不用官网“后台演示”的Preview外部门户。
+
+Production收尾验证：用户截图/zh/operations/funds正常渲染，显示暂无可访问客户企业；随后明确确认退出后后退刷新、前进后退均不能重新进入后台，截图为正式员工登录页。本轮资金查询空状态与退出会话检查通过。第一阶段数据库070、be52d36 Ready、管理员只读页面与退出基础验收完成，不再要求重复10/11/12或该组退出测试。真实客户/代理登录隔离、实际资金制单复核、文件下载及自动化上线未在Production验收；无相应正式数据时不创建虚构客户/账单来补齐，不将Preview记录搬入。自动化与内部员工provisioning仍按阶段限制。

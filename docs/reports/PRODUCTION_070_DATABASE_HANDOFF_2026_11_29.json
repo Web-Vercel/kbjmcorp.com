@@ -1,5 +1,5 @@
 {
-  "stage": "production-ready-admin-page-access-confirmed-readonly-smoke-pending",
+  "stage": "first-staged-release-complete-basic-production-acceptance-passed",
   "productionProject": "rywmjguhvnppfxwhherl",
   "codeCandidate": "be52d363057c85e73d1fa8080e45683c329efc37",
   "currentDeployedBaseline": "db5ce9e",
@@ -51,6 +51,9 @@
     "crm": "user screenshot: no records, no load error",
     "collections": "user screenshot: unconfigured collection prerequisites, no receipt records, no load error",
     "externalAccounts": "user screenshot: maintenance selector rendered, no selectable external accounts; own/internal admin excluded by page scope",
-    "funds": "not yet shown; provided finance screenshot is /operations/collections"
-  }
+    "funds": "User screenshot kbjmcorp.com/zh/operations/funds: no accessible client company, no load error"
+  },
+  "productionLogoutVerified": true,
+  "productionLogoutEvidence": "User confirms logout then back/forward/refresh cannot regain backend access; login-page screenshot supplied.",
+  "scopeLimit": "First staged release and administrator read-only/session acceptance only; no real financial write or Production external-account isolation acceptance."
 }

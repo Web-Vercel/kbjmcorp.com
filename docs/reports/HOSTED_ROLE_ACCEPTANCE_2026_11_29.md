@@ -69,3 +69,5 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 Production管理员页面验证：用户截图kbjmcorp.com/zh/admin/inquiries，当前身份管理员，统一业务管理中心及咨询列表正常渲染。确认正式管理员已进入受保护页面并读取该查询；不复述客户联系方式、不将截图扩大为所有财务/客户范围通过。未单独见密码/CAPTCHA/MFA步骤证据，不声称逐项验证。下一批只读查看CRM、资金及外部账号列表，不创建账号或执行财务动作。
 
 Production只读页面补充：三张用户截图分别为/admin/role-accounts、/operations/collections、/admin/crm。CRM显示无记录，收款页提示先配置账户/钱包并显示无到账记录，未见加载错误；不等于真实财务写入通过。外部账号维护下拉渲染但无可选项，代码只有org/account读取成功及list_managed_accounts通过schema解析后才渲染该组件，且该页过滤内部管理员/员工/销售；因此不能据此说管理员丢失或所有Auth用户不存在。未实测创建/重置凭证。不能将collections截图记成/operations/funds已验证。当前资金查询与正式退出后回退刷新仍待。真实外部账号端隔离尚未在Production验收，Preview证据不冒充Production。
+
+Production收尾验证：用户截图/zh/operations/funds正常渲染，显示暂无可访问客户企业；随后明确确认退出后后退刷新、前进后退均不能重新进入后台，截图为正式员工登录页。本轮资金查询空状态与退出会话检查通过。第一阶段数据库070、be52d36 Ready、管理员只读页面与退出基础验收完成，不再要求重复10/11/12或该组退出测试。真实客户/代理登录隔离、实际资金制单复核、文件下载及自动化上线未在Production验收；无相应正式数据时不创建虚构客户/账单来补齐，不将Preview记录搬入。自动化与内部员工provisioning仍按阶段限制。
