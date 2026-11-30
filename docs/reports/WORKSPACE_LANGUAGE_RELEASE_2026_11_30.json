@@ -1,0 +1,43 @@
+{
+  "feature": "workspace Chinese/English language switch",
+  "previewCommit": "57ae602",
+  "productionCommit": "0d57d6c",
+  "previousProduction": "be52d36",
+  "previewPushSucceeded": true,
+  "productionPushSucceeded": true,
+  "hostingReadyVerified": false,
+  "hostedAuthenticatedSwitchVerified": false,
+  "localValidation": {
+    "sourceFeatureTests": 55,
+    "productionCandidateTests": 73,
+    "visualWidths": [
+      360,
+      1280
+    ],
+    "visualLanguages": [
+      "zh",
+      "en"
+    ],
+    "visualRoles": [
+      "staff",
+      "client",
+      "agent"
+    ],
+    "visualChecks": 12,
+    "sourceFullBuildPassed": true,
+    "productionModeFullBuildPassed": true
+  },
+  "scope": {
+    "databaseChanges": false,
+    "permissionChanges": false,
+    "publicHomepageChanges": false,
+    "deploymentSettingChanges": false
+  },
+  "notes": [
+    "Same-origin URL navigation preserves current path/query/hash and does not sign out",
+    "Changed form inputs trigger a conservative discard confirmation",
+    "Busy aria-busy forms block same-tab switching",
+    "Local production compiler check did not use real secrets; deployed npm build retains prebuild boundary gate",
+    "Vercel Ready and real-account locale switching await hosted evidence"
+  ]
+}
