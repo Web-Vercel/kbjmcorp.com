@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
 
 const fixture={
+ NODE_ENV:'production' as const,
  PATH:process.env.PATH,
  VERCEL_ENV:'production',
  SUPABASE_URL:'https://rywmjguhvnppfxwhherl.supabase.co',
