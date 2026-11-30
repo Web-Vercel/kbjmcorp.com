@@ -1,5 +1,5 @@
 {
-  "stage": "database-postflight-passed-production-code-pushed-ready-pending",
+  "stage": "database-postflight-passed-production-ready-hosted-login-pending",
   "productionProject": "rywmjguhvnppfxwhherl",
   "codeCandidate": "be52d363057c85e73d1fa8080e45683c329efc37",
   "currentDeployedBaseline": "db5ce9e",
@@ -7,7 +7,7 @@
   "pitrEnabled": false,
   "productionPreflight": "user screenshot: 054_candidate_baseline_matches",
   "databaseUpgradeExecuted": true,
-  "codePublished": false,
+  "codePublished": true,
   "sourceCandidateSha256": "d7f9693471ab0747e2eb4581cf25e55176f03703df0c7c1bc7de56b715e54d76",
   "sqlBodySha256": "f24706c19de13fa03b0b926711b1edfc1b86c219a8a03993a5177f75b0c945b4",
   "sqlBodyUnchanged": true,
@@ -39,6 +39,8 @@
   },
   "productionBranchPushed": true,
   "productionPush": "db5ce9e..be52d36 HEAD -> next-rebuild, git push succeeded",
-  "hostingReadyVerified": false,
-  "codePublicationNote": "Production branch updated; serving deployment and Ready status not yet verified."
+  "hostingReadyVerified": true,
+  "codePublicationNote": "User Vercel screenshot: Production Ready, next-rebuild, be52d36, build duration 1m36s.",
+  "lastConfirmedDeployment": "be52d363057c85e73d1fa8080e45683c329efc37",
+  "hostedLoginVerified": false
 }

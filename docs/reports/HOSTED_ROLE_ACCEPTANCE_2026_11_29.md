@@ -59,3 +59,9 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 11号正式升级结果：用户截图项目rywmjguhvnppfxwhherl/智点未来-production（LIVE），结果054_to_070_isolated_candidate_complete，末尾commit可见。记录用户执行054→070升级成功结果；12号独立只读事后检查尚待，网站代码尚未发布。不要重跑11号、10号或旧054基线检查；后续应使用070只读核对，不因基线已升级而回退或删除对象。截图不替代实际业务金额与正式登录验收。
 
 12号Production LIVE只读事后核对已取得截图：new_function_permission_matrix=true/135，public_business_rls=true/88，no_anonymous_business_policy=true/71。数据库054→070升级及该权限/RLS摘要检查通过。135为45个函数×3个角色；88是业务表数量；71是业务策略总数，不是匿名策略数量。不得扩大为全部业务金额、真实登录或文件下载验收。10/11/12无需重跑，代码发布仍待。
+
+## Production Ready 已确认
+
+用户Vercel截图：顶部部署Production标记，Ready，分支next-rebuild，提交be52d36，耗时1m36s。正式数据库070升级及12号三项true、正式代码Ready均已取得证据。不是全部业务验收完成；Production实际管理员登录/MFA、客户企业范围及只读功能仍需托管验证。自动财务执行不启用，Preview测试资料不复制。
+
+助手尝试匿名GET正式官网zh/en、两种登录页、admin与客户资金页；环境网络代理均返回Tunnel connection failed:403 Forbidden，未取得目标网站响应，不将其记成网站403或匿名访问失败，也不记为通过。由用户浏览器继续验证https://kbjmcorp.com/zh/admin/login（正式员工入口），不用官网“后台演示”的Preview外部门户。

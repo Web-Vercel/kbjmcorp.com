@@ -56,3 +56,9 @@
 候选最终两个构建配置检查文件18项通过，tsc --noEmit通过。复核过程中测试夹具缺NODE_ENV导致类型检查失败，已补明确production值后全部通过，未放松断言。此增量无src/public/SQL变更；受保护官网文件、资源、锁文件、Next配置及vercel.json相对db5ce9e无差异。旧64f3097完整构建证据与最终be52d36的增量检查分开记录。
 
 GitHub部署状态API查询Forbidden，不能独立读取Vercel Ready。下一步用户查看Production最新部署，确认来源next-rebuild及be52d36、Ready或Error；失败只看构建日志诊断，不重复11号SQL、不回滚数据库。生产配置拦截输出仅检查名与布尔值；正式密钥配对、实际管理员/客户登录等需受控托管验证，自动财务worker保持关闭。
+
+## Production Ready 已确认
+
+用户Vercel截图：顶部部署Production标记，Ready，分支next-rebuild，提交be52d36，耗时1m36s。正式数据库070升级及12号三项true、正式代码Ready均已取得证据。不是全部业务验收完成；Production实际管理员登录/MFA、客户企业范围及只读功能仍需托管验证。自动财务执行不启用，Preview测试资料不复制。
+
+助手尝试匿名GET正式官网zh/en、两种登录页、admin与客户资金页；环境网络代理均返回Tunnel connection failed:403 Forbidden，未取得目标网站响应，不将其记成网站403或匿名访问失败，也不记为通过。由用户浏览器继续验证https://kbjmcorp.com/zh/admin/login（正式员工入口），不用官网“后台演示”的Preview外部门户。
