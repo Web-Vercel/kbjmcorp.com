@@ -64,3 +64,5 @@ GitHub部署状态API查询Forbidden，不能独立读取Vercel Ready。下一�
 助手尝试匿名GET正式官网zh/en、两种登录页、admin与客户资金页；环境网络代理均返回Tunnel connection failed:403 Forbidden，未取得目标网站响应，不将其记成网站403或匿名访问失败，也不记为通过。由用户浏览器继续验证https://kbjmcorp.com/zh/admin/login（正式员工入口），不用官网“后台演示”的Preview外部门户。
 
 Production管理员页面验证：用户截图kbjmcorp.com/zh/admin/inquiries，当前身份管理员，统一业务管理中心及咨询列表正常渲染。确认正式管理员已进入受保护页面并读取该查询；不复述客户联系方式、不将截图扩大为所有财务/客户范围通过。未单独见密码/CAPTCHA/MFA步骤证据，不声称逐项验证。下一批只读查看CRM、资金及外部账号列表，不创建账号或执行财务动作。
+
+Production只读页面补充：三张用户截图分别为/admin/role-accounts、/operations/collections、/admin/crm。CRM显示无记录，收款页提示先配置账户/钱包并显示无到账记录，未见加载错误；不等于真实财务写入通过。外部账号维护下拉渲染但无可选项，代码只有org/account读取成功及list_managed_accounts通过schema解析后才渲染该组件，且该页过滤内部管理员/员工/销售；因此不能据此说管理员丢失或所有Auth用户不存在。未实测创建/重置凭证。不能将collections截图记成/operations/funds已验证。当前资金查询与正式退出后回退刷新仍待。真实外部账号端隔离尚未在Production验收，Preview证据不冒充Production。

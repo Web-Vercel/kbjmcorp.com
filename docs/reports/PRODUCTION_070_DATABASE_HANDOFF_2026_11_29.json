@@ -45,5 +45,12 @@
   "hostedLoginVerified": true,
   "adminPageAccessVerified": true,
   "adminPageEvidence": "User screenshot: kbjmcorp.com/zh/admin/inquiries; administrator identity; inquiry list rendered.",
-  "hostedLoginLimit": "Authenticated Production administrator page access confirmed; fresh password, CAPTCHA and MFA steps not independently shown; external roles not yet verified."
+  "hostedLoginLimit": "Authenticated Production administrator page access confirmed; fresh password, CAPTCHA and MFA steps not independently shown; external roles not yet verified.",
+  "productionReadonlyPages": {
+    "inquiries": "administrator page and one existing inquiry rendered",
+    "crm": "user screenshot: no records, no load error",
+    "collections": "user screenshot: unconfigured collection prerequisites, no receipt records, no load error",
+    "externalAccounts": "user screenshot: maintenance selector rendered, no selectable external accounts; own/internal admin excluded by page scope",
+    "funds": "not yet shown; provided finance screenshot is /operations/collections"
+  }
 }
