@@ -1,7 +1,7 @@
 {
-  "stage": "database-upgrade-and-readonly-postflight-passed-code-pending",
+  "stage": "database-postflight-passed-production-code-pushed-ready-pending",
   "productionProject": "rywmjguhvnppfxwhherl",
-  "codeCandidate": "be59333",
+  "codeCandidate": "be52d363057c85e73d1fa8080e45683c329efc37",
   "currentDeployedBaseline": "db5ce9e",
   "observedPhysicalBackupUtc": "2026-11-29T21:53:25Z",
   "pitrEnabled": false,
@@ -36,5 +36,9 @@
       "passed": true,
       "checks": 71
     }
-  }
+  },
+  "productionBranchPushed": true,
+  "productionPush": "db5ce9e..be52d36 HEAD -> next-rebuild, git push succeeded",
+  "hostingReadyVerified": false,
+  "codePublicationNote": "Production branch updated; serving deployment and Ready status not yet verified."
 }

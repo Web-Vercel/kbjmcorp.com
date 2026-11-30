@@ -47,3 +47,11 @@
 11号正式升级结果：用户截图项目rywmjguhvnppfxwhherl/智点未来-production（LIVE），结果054_to_070_isolated_candidate_complete，末尾commit可见。记录用户执行054→070升级成功结果；12号独立只读事后检查尚待，网站代码尚未发布。不要重跑11号、10号或旧054基线检查；后续应使用070只读核对，不因基线已升级而回退或删除对象。截图不替代实际业务金额与正式登录验收。
 
 12号Production LIVE只读事后核对已取得截图：new_function_permission_matrix=true/135，public_business_rls=true/88，no_anonymous_business_policy=true/71。数据库054→070升级及该权限/RLS摘要检查通过。135为45个函数×3个角色；88是业务表数量；71是业务策略总数，不是匿名策略数量。不得扩大为全部业务金额、真实登录或文件下载验收。10/11/12无需重跑，代码发布仍待。
+
+## 正式代码已提交发布，Ready待确认
+
+用户12号Production LIVE结果三项全部true（135/88/71）。远端fetch确认next-rebuild仍为db5ce9e。独立候选最终be52d363057c85e73d1fa8080e45683c329efc37，正常快进push成功：db5ce9e..be52d36 -> next-rebuild；没有强推、没有修改环境变量/DNS或再执行SQL。正式Vercel应按既有Git集成重新构建，Ready及实际提供服务提交尚待页面证据，不将push成功当作上线成功。
+
+候选最终两个构建配置检查文件18项通过，tsc --noEmit通过。复核过程中测试夹具缺NODE_ENV导致类型检查失败，已补明确production值后全部通过，未放松断言。此增量无src/public/SQL变更；受保护官网文件、资源、锁文件、Next配置及vercel.json相对db5ce9e无差异。旧64f3097完整构建证据与最终be52d36的增量检查分开记录。
+
+GitHub部署状态API查询Forbidden，不能独立读取Vercel Ready。下一步用户查看Production最新部署，确认来源next-rebuild及be52d36、Ready或Error；失败只看构建日志诊断，不重复11号SQL、不回滚数据库。生产配置拦截输出仅检查名与布尔值；正式密钥配对、实际管理员/客户登录等需受控托管验证，自动财务worker保持关闭。
