@@ -1,5 +1,5 @@
 {
-  "stage": "database-postflight-passed-production-ready-hosted-login-pending",
+  "stage": "production-ready-admin-page-access-confirmed-readonly-smoke-pending",
   "productionProject": "rywmjguhvnppfxwhherl",
   "codeCandidate": "be52d363057c85e73d1fa8080e45683c329efc37",
   "currentDeployedBaseline": "db5ce9e",
@@ -42,5 +42,8 @@
   "hostingReadyVerified": true,
   "codePublicationNote": "User Vercel screenshot: Production Ready, next-rebuild, be52d36, build duration 1m36s.",
   "lastConfirmedDeployment": "be52d363057c85e73d1fa8080e45683c329efc37",
-  "hostedLoginVerified": false
+  "hostedLoginVerified": true,
+  "adminPageAccessVerified": true,
+  "adminPageEvidence": "User screenshot: kbjmcorp.com/zh/admin/inquiries; administrator identity; inquiry list rendered.",
+  "hostedLoginLimit": "Authenticated Production administrator page access confirmed; fresh password, CAPTCHA and MFA steps not independently shown; external roles not yet verified."
 }
