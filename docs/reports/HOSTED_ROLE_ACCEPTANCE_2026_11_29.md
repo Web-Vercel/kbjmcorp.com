@@ -57,3 +57,5 @@ Brianna原10,000元测试收款截图为已复核入账，展开详情显示测�
 正式备份新截图：Production LIVE rywmjguhvnppfxwhherl，最新物理备份2026-11-29 21:53:25 UTC。仅确认记录及Restore入口，不声称执行恢复或涵盖Storage字节。用户选择等待自动备份而非安装本地备份工具；该等待条件现已满足。
 
 11号正式升级结果：用户截图项目rywmjguhvnppfxwhherl/智点未来-production（LIVE），结果054_to_070_isolated_candidate_complete，末尾commit可见。记录用户执行054→070升级成功结果；12号独立只读事后检查尚待，网站代码尚未发布。不要重跑11号、10号或旧054基线检查；后续应使用070只读核对，不因基线已升级而回退或删除对象。截图不替代实际业务金额与正式登录验收。
+
+12号Production LIVE只读事后核对已取得截图：new_function_permission_matrix=true/135，public_business_rls=true/88，no_anonymous_business_policy=true/71。数据库054→070升级及该权限/RLS摘要检查通过。135为45个函数×3个角色；88是业务表数量；71是业务策略总数，不是匿名策略数量。不得扩大为全部业务金额、真实登录或文件下载验收。10/11/12无需重跑，代码发布仍待。

@@ -45,3 +45,5 @@
 预期11号返回054_to_070_isolated_candidate_complete且无错误；这不等于页面代码已经发布。用户回报成功后执行12号，只读三项检查应全部true。随后才进入正式候选构建/发布；真实密钥项目归属、Turnstile配对及托管登录不由SQL成功代替。任何恢复均需核算备份后写入，不自动覆盖正式库。
 
 11号正式升级结果：用户截图项目rywmjguhvnppfxwhherl/智点未来-production（LIVE），结果054_to_070_isolated_candidate_complete，末尾commit可见。记录用户执行054→070升级成功结果；12号独立只读事后检查尚待，网站代码尚未发布。不要重跑11号、10号或旧054基线检查；后续应使用070只读核对，不因基线已升级而回退或删除对象。截图不替代实际业务金额与正式登录验收。
+
+12号Production LIVE只读事后核对已取得截图：new_function_permission_matrix=true/135，public_business_rls=true/88，no_anonymous_business_policy=true/71。数据库054→070升级及该权限/RLS摘要检查通过。135为45个函数×3个角色；88是业务表数量；71是业务策略总数，不是匿名策略数量。不得扩大为全部业务金额、真实登录或文件下载验收。10/11/12无需重跑，代码发布仍待。
