@@ -1,0 +1,24 @@
+{
+  "stage": "controlled-database-execution-handoff",
+  "productionProject": "rywmjguhvnppfxwhherl",
+  "codeCandidate": "be59333",
+  "currentDeployedBaseline": "db5ce9e",
+  "observedPhysicalBackupUtc": "2026-11-29T21:53:25Z",
+  "pitrEnabled": false,
+  "productionPreflight": "user screenshot: 054_candidate_baseline_matches",
+  "databaseUpgradeExecuted": false,
+  "codePublished": false,
+  "sourceCandidateSha256": "d7f9693471ab0747e2eb4581cf25e55176f03703df0c7c1bc7de56b715e54d76",
+  "sqlBodySha256": "f24706c19de13fa03b0b926711b1edfc1b86c219a8a03993a5177f75b0c945b4",
+  "sqlBodyUnchanged": true,
+  "files": {
+    "11_Production_054至070正式升级_仅运行一次.sql": "a7a015e40a88c312afd5284f64e41355c4af27ded04b4485554ef56085b5f2d4",
+    "12_Production_070升级后只读核对.sql": "9ebb91445065cba6fe7975d40fdf2706d7aa72ae64927948ffeb1674cbbff829"
+  },
+  "limits": [
+    "Physical backup listed; hosted restore not exercised",
+    "Storage object bytes excluded from physical backup; Production bucket previously confirmed empty",
+    "Production runtime key pairing/login still require controlled build and hosted validation",
+    "No automatic financial worker activation"
+  ]
+}
