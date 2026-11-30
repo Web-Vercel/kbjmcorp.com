@@ -2,6 +2,7 @@
 import React from 'react';
 import {render,screen,cleanup} from '@testing-library/react';
 import {afterEach,expect,it,vi} from 'vitest';
+vi.mock('next/navigation',()=>({usePathname:()=>'/zh/admin'}));
 vi.mock('@/components/SignOutButton',()=>({default:()=> <button>退出登录</button>}));
 import StaffIdentityBar from '@/components/admin/StaffIdentityBar';
 import type {OpsContext} from '@/lib/operations/model';
