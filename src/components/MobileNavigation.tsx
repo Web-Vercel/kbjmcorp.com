@@ -30,7 +30,8 @@ export default function MobileNavigation({ locale }: { locale: Locale }) {
   return <div className="mobile-navigation" ref={root}>
     <button className="menu-toggle" ref={toggle} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>{locale === "zh" ? "菜单" : "Menu"}<span aria-hidden="true">{open ? "−" : "+"}</span></button>
     {open && <nav id={id} className="mobile-menu" aria-label={locale === "zh" ? "手机导航" : "Mobile navigation"}>
-      {links.map(link => <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}<span aria-hidden="true">↗</span></Link>)}
+      {/* Keep native section navigation so repeated hashes scroll after the menu closes. */}
+      {links.map(link => link.href.includes("#") ? <a key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}<span aria-hidden="true">↗</span></a> : <Link key={link.href} href={link.href} onClick={() => setOpen(false)}>{link.label}<span aria-hidden="true">↗</span></Link>)}
     </nav>}
   </div>;
 }
