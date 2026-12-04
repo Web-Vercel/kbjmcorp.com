@@ -9,7 +9,7 @@ export default function OfficeContacts({locale}:{locale:'zh'|'en'}){
     <p className={styles.officeCompany} lang="zh-CN">深圳市智点未来信息科技有限公司</p>
     <p>{zh?'地址：':'Address: '}{zh?'广东省深圳市南山区前海深港合作区南山街道前湾一路285号5楼':'5th Floor, No. 285 Qianwan 1st Road, Nanshan Subdistrict, Qianhai Shenzhen–Hong Kong Cooperation Zone, Nanshan District, Shenzhen, Guangdong, China'}</p>
     <p>{zh?'电话：':'Phone: '}<a href="tel:+8613976007282">13976007282</a></p>
-    <p>{zh?'电邮：':'Email: '}<a href="mailto:info@kbjmcorp.com">info@kbjmcorp.com</a></p>
+    <p>{zh?'电邮：':'Email: '}<a href="mailto:china@kbjmcorp.com">china@kbjmcorp.com</a></p>
    </address>
   </section>
   <section className={styles.office} aria-labelledby="canada-office-title">
@@ -17,7 +17,7 @@ export default function OfficeContacts({locale}:{locale:'zh'|'en'}){
    <address>
     <p>{zh?'地址：':'Address: '}F14, Royal Bank Canada Building, 885 West Georgia Street, Vancouver, BC, Canada</p>
     <p>{zh?'电话：':'Phone: '}<a href="tel:+17789885513">778-988-5513</a></p>
-    <p>{zh?'电邮：':'Email: '}<a href="mailto:info@kbjmcorp.com">info@kbjmcorp.com</a></p>
+    <p>{zh?'电邮：':'Email: '}<a href="mailto:canada@kbjmcorp.com">canada@kbjmcorp.com</a></p>
    </address>
   </section>
  </div>;
