@@ -12,6 +12,12 @@ export default function OfficeContacts({locale}:{locale:'zh'|'en'}){
     <p>{zh?'电邮：':'Email: '}<a href="mailto:china@kbjmcorp.com">china@kbjmcorp.com</a></p>
    </address>
   </section>
+  <section className={styles.office} aria-labelledby="hong-kong-office-title">
+   <h3 id="hong-kong-office-title" className={styles.officeTitle}>{zh?'香港办公室':'Hong Kong office'}</h3>
+   <address>
+    <p>{zh?'地址：':'Address: '}<span lang="en">Unit 2904-05, 29/F, Universal Trade Centre, 3 Arbuthnot Road<br/>Central, Hong Kong S.A.R</span></p>
+   </address>
+  </section>
   <section className={styles.office} aria-labelledby="canada-office-title">
    <h3 id="canada-office-title" className={styles.officeTitle}>{zh?'加拿大办公室':'Canada office'}</h3>
    <address>
