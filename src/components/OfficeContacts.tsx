@@ -16,6 +16,7 @@ export default function OfficeContacts({locale}:{locale:'zh'|'en'}){
    <h3 id="hong-kong-office-title" className={styles.officeTitle}>{zh?'香港办公室':'Hong Kong office'}</h3>
    <address>
     <p>{zh?'地址：':'Address: '}<span lang="en">Unit 2904-05, 29/F, Universal Trade Centre, 3 Arbuthnot Road<br/>Central, Hong Kong S.A.R</span></p>
+    <p>{zh?'电话：':'Phone: '}<a href="tel:+85247075699">+852 4707 5699</a></p>
     <p>{zh?'电邮：':'Email: '}<a href="mailto:hk@kbjmcorp.com">hk@kbjmcorp.com</a></p>
    </address>
   </section>
